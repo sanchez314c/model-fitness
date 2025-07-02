@@ -1,0 +1,12 @@
+{
+  "name": "test-loop-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "npx tsx test/formatter.test.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  }
+}
