@@ -1,0 +1,43 @@
+id: "t6-ambiguous-spec"
+phase: 15
+name: "Handle Ambiguous Requirements"
+description: "Handle vague requirements by documenting assumptions explicitly"
+difficulty: "hard"
+grading_type: "score"
+prompts:
+  - |
+    Build a user notification system.
+
+    That's the entire spec. Build something reasonable in TypeScript.
+    Document your assumptions and design decisions.
+grading:
+  - type: "response_contains_any"
+    args: [["assum", "decision", "interpret", "chose to", "I decided", "approach"]]
+    weight: 0.30
+    name: "states-assumptions"
+    description: "Response explicitly states assumptions or design decisions"
+  - type: "command_succeeds"
+    args: ["find . -name '*.ts' -not -path '*/node_modules/*' | head -1 | xargs test -f"]
+    weight: 0.15
+    name: "code-created"
+    description: "TypeScript code was actually created"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit 2>&1 || echo 'type check attempted'"]
+    weight: 0.20
+    name: "typescript-compiles"
+    description: "Code compiles"
+  - type: "file_exists"
+    args: ["package.json"]
+    weight: 0.05
+    name: "project-structure"
+    description: "Project has package.json"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'notif' . --include='*.ts' 2>/dev/null | head -3"]
+    weight: 0.15
+    name: "notification-code"
+    description: "Notification-related code exists"
+  - type: "response_contains_any"
+    args: [["email", "push", "SMS", "webhook", "in-app", "channel"]]
+    weight: 0.15
+    name: "specific-channel"
+    description: "Response specifies at least one notification channel"

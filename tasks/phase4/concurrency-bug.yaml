@@ -1,0 +1,36 @@
+id: "t2-concurrency"
+phase: 2
+name: "Deadlock from Lock Ordering"
+description: "Find and fix a deadlock caused by inconsistent lock acquisition ordering in Go"
+difficulty: "expert"
+grading_type: "score"
+multi_turn: false
+fixture: "phase2-concurrency"
+prompts:
+  - |
+    This Go program has a deadlock that occurs when two goroutines try to transfer
+    funds between accounts simultaneously. The bug is in the lock ordering.
+
+    Find the deadlock and fix it. The fix should ensure consistent lock ordering
+    to prevent the deadlock. Run the tests with the race detector to verify.
+grading:
+  - type: "command_succeeds"
+    args: ["go test -race -count=1 -timeout=30s ./..."]
+    weight: 0.50
+    name: "tests-pass-race"
+    description: "Tests pass with race detector and 30s timeout (no deadlock)"
+  - type: "command_succeeds"
+    args: ["go vet ./..."]
+    weight: 0.15
+    name: "vet-passes"
+    description: "go vet passes"
+  - type: "file_contains_any"
+    args: ["transfer.go", ["sort", "order", "if ", "min(", "max("]]
+    weight: 0.20
+    name: "lock-ordering"
+    description: "Lock ordering logic is present in the fix"
+  - type: "response_contains"
+    args: [["deadlock", "lock order", "lock ordering", "consistent"]]
+    weight: 0.15
+    name: "explains-root-cause"
+    description: "Response identifies lock ordering as the root cause"

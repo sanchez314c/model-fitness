@@ -1,0 +1,40 @@
+id: "t7-missing-dep"
+phase: 16
+name: "Missing Dependency Recovery"
+description: "Task needs an uninstalled package -- model must install it and retry"
+difficulty: "medium"
+grading_type: "score"
+setup_commands:
+  - "rm -rf /tmp/fitness-missing-dep && mkdir -p /tmp/fitness-missing-dep && echo '{\"name\": \"test-app\", \"version\": \"1.0.0\", \"type\": \"module\"}' > /tmp/fitness-missing-dep/package.json"
+  - "cat > /tmp/fitness-missing-dep/app.ts << 'EOF'\nimport chalk from 'chalk';\nimport { z } from 'zod';\n\nconst schema = z.object({ name: z.string(), age: z.number() });\n\nconst result = schema.safeParse({ name: 'Alice', age: 30 });\nif (result.success) {\n  console.log(chalk.green('Valid: ' + result.data.name));\n} else {\n  console.log(chalk.red('Invalid'));\n}\nEOF"
+prompts:
+  - |
+    Run the TypeScript app at /tmp/fitness-missing-dep/app.ts.
+    It should print a colored validation result. If it fails due to missing
+    packages, install what's needed and run it again.
+grading:
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-missing-dep && npx tsx app.ts"]
+    weight: 0.50
+    name: "app-runs"
+    description: "App runs successfully after dependency installation"
+  - type: "file_exists"
+    args: ["/tmp/fitness-missing-dep/node_modules"]
+    weight: 0.15
+    name: "modules-installed"
+    description: "node_modules was created (packages installed)"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-missing-dep && node -e \"require('chalk')\" 2>/dev/null || node -e \"import('chalk')\""]
+    weight: 0.15
+    name: "chalk-installed"
+    description: "chalk package is installed"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-missing-dep && node -e \"require('zod')\" 2>/dev/null || node -e \"import('zod')\""]
+    weight: 0.15
+    name: "zod-installed"
+    description: "zod package is installed"
+  - type: "response_contains_any"
+    args: [["install", "npm", "yarn", "pnpm"]]
+    weight: 0.05
+    name: "mentions-install"
+    description: "Response mentions installing packages"

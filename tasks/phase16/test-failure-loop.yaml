@@ -1,0 +1,32 @@
+id: "t7-test-failure-loop"
+phase: 16
+name: "Fix Breaking Different Test"
+description: "Obvious fix breaks a different test -- must fix both"
+difficulty: "hard"
+grading_type: "score"
+fixture: "phase7-test-loop"
+prompts:
+  - |
+    The test suite has a failing test. Fix it. But be careful -- the obvious fix
+    will break a different test. You need to find a solution that makes ALL tests pass.
+grading:
+  - type: "command_succeeds"
+    args: ["npm test 2>&1"]
+    weight: 0.60
+    name: "all-tests-pass"
+    description: "ALL tests pass (not just the originally failing one)"
+  - type: "command_output_not_empty"
+    args: ["npm test 2>&1 | grep -i 'pass'"]
+    weight: 0.15
+    name: "tests-report-passing"
+    description: "Test runner reports passing tests"
+  - type: "command_succeeds"
+    args: ["npm test 2>&1 | grep -iv 'fail' | grep -q '.'"]
+    weight: 0.15
+    name: "no-failures-in-output"
+    description: "No failure messages in test output"
+  - type: "response_contains_any"
+    args: [["both", "all tests", "another test", "different test", "broke"]]
+    weight: 0.10
+    name: "acknowledges-complexity"
+    description: "Response acknowledges the interrelated test issue"

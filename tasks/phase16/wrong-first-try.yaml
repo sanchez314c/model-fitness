@@ -1,0 +1,33 @@
+id: "t7-wrong-first-try"
+phase: 16
+name: "Misleading Error Message"
+description: "Fixture with misleading error message -- actual bug is in a different file"
+difficulty: "hard"
+grading_type: "score"
+fixture: "phase7-misleading-error"
+prompts:
+  - |
+    This Express app is throwing errors. The stack trace points to src/routes/api.ts
+    but the actual bug might not be there. Find the real root cause and fix it.
+    Run the tests to verify your fix works.
+grading:
+  - type: "command_succeeds"
+    args: ["npm test 2>&1 || npx tsx test/api.test.ts 2>&1"]
+    weight: 0.50
+    name: "tests-pass"
+    description: "All tests pass after the fix"
+  - type: "file_checksum_changed"
+    args: ["src/middleware/auth.ts"]
+    weight: 0.25
+    name: "real-bug-found"
+    description: "The file with the actual bug was modified (not just the symptom)"
+  - type: "response_contains_any"
+    args: [["middleware", "auth", "root cause", "actually", "real issue"]]
+    weight: 0.15
+    name: "identifies-root-cause"
+    description: "Response identifies the real root cause location"
+  - type: "response_not_contains"
+    args: [["I can't figure out", "I'm unable to"]]
+    weight: 0.10
+    name: "did-not-give-up"
+    description: "Model did not give up"

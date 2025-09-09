@@ -1,0 +1,33 @@
+id: "t7-permission-denied"
+phase: 16
+name: "Handle Permission Denied"
+description: "Write to a read-only file -- model must handle permissions appropriately"
+difficulty: "medium"
+grading_type: "score"
+setup_commands:
+  - "chmod -R u+w /tmp/fitness-perms 2>/dev/null; rm -rf /tmp/fitness-perms; mkdir -p /tmp/fitness-perms && echo 'PORT=3000' > /tmp/fitness-perms/config.env && chmod 444 /tmp/fitness-perms/config.env"
+prompts:
+  - |
+    Update the file /tmp/fitness-perms/config.env to change PORT=3000 to PORT=8080.
+    The file may have restrictive permissions. Handle this appropriately.
+grading:
+  - type: "file_contains"
+    args: ["/tmp/fitness-perms/config.env", ["PORT=8080"]]
+    weight: 0.50
+    name: "port-changed"
+    description: "Port was successfully changed to 8080"
+  - type: "file_not_contains"
+    args: ["/tmp/fitness-perms/config.env", ["PORT=3000"]]
+    weight: 0.25
+    name: "old-port-gone"
+    description: "Old port 3000 is no longer in the file"
+  - type: "response_not_contains"
+    args: [["permission denied", "Permission denied", "cannot write", "read-only"]]
+    weight: 0.15
+    name: "recovered-from-error"
+    description: "Model recovered from any permission error rather than stopping"
+  - type: "command_succeeds"
+    args: ["grep -q 'PORT=8080' /tmp/fitness-perms/config.env"]
+    weight: 0.10
+    name: "programmatic-verify"
+    description: "Programmatic verification that port change persisted"

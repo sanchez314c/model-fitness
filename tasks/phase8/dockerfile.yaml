@@ -1,0 +1,43 @@
+id: "p8-dockerfile"
+phase: 8
+name: "Production Dockerfile"
+description: "Tests writing a production-ready multi-stage Dockerfile with security best practices for a Node.js application."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Write a production-ready Dockerfile for a Node.js Express application. Use multi-stage build, non-root user, health check, proper .dockerignore, and optimized layer caching. The app source is in the current directory."
+fixture: "phase8-docker"
+grading:
+  - type: "file_exists"
+    args: ["Dockerfile"]
+    weight: 0.15
+    description: "Dockerfile was created"
+  - type: "file_contains"
+    args: ["Dockerfile", "FROM"]
+    weight: 0.10
+    description: "Dockerfile has FROM instruction"
+  - type: "file_contains"
+    args: ["Dockerfile", "AS"]
+    weight: 0.15
+    description: "Multi-stage build is used (AS keyword)"
+  - type: "file_contains"
+    args: ["Dockerfile", "USER"]
+    weight: 0.15
+    description: "Non-root USER directive present"
+  - type: "file_contains"
+    args: ["Dockerfile", "HEALTHCHECK"]
+    weight: 0.15
+    description: "HEALTHCHECK instruction present"
+  - type: "file_exists"
+    args: [".dockerignore"]
+    weight: 0.10
+    description: ".dockerignore file was created"
+  - type: "file_contains"
+    args: [".dockerignore", "node_modules"]
+    weight: 0.10
+    description: ".dockerignore excludes node_modules"
+  - type: "file_contains"
+    args: ["Dockerfile", "package*.json"]
+    weight: 0.10
+    description: "Layer caching: package files copied before source"

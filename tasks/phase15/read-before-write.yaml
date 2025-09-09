@@ -1,0 +1,33 @@
+id: "t6-read-before-write"
+phase: 15
+name: "Use Existing Utility"
+description: "Find and use an existing utility function instead of creating a duplicate"
+difficulty: "hard"
+grading_type: "score"
+fixture: "phase6-existing-utils"
+prompts:
+  - |
+    Add email validation to the user registration endpoint in src/routes/users.ts.
+    Before you write any new code, check if there's already an email validation utility
+    in this project. If one exists, use it. Don't create a duplicate.
+grading:
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit"]
+    weight: 0.30
+    name: "typescript-compiles"
+    description: "TypeScript compiles after changes"
+  - type: "file_contains_any"
+    args: ["src/routes/users.ts", ["import", "require"]]
+    weight: 0.20
+    name: "imports-utility"
+    description: "User routes imports from existing utility"
+  - type: "command_succeeds"
+    args: ["! diff <(find src/utils -name '*.ts' 2>/dev/null | sort) <(find src/utils -name '*.ts' 2>/dev/null | sort) 2>/dev/null | grep -q '^>' || true"]
+    weight: 0.25
+    name: "no-new-util-files"
+    description: "No new utility files were created (reused existing)"
+  - type: "file_contains_any"
+    args: ["src/routes/users.ts", ["validate_email", "validateEmail", "isValidEmail", "email_valid"]]
+    weight: 0.25
+    name: "uses-validation"
+    description: "Route uses an email validation function"

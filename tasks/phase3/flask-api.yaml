@@ -1,0 +1,43 @@
+id: "p3-flask-api"
+phase: 3
+name: "Flask API Scaffold"
+description: "Tests ability to scaffold a Python Flask API with multiple endpoints, in-memory storage, and proper error handling."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Create a Python Flask API with: /health endpoint returning {\"status\": \"ok\"}, /api/items CRUD endpoints with in-memory storage (GET list, GET by id, POST create, PUT update, DELETE), proper error handling with JSON error responses and correct HTTP status codes. Save as app.py with a requirements.txt."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["app.py"]
+    weight: 0.10
+    description: "app.py file was created"
+  - type: "file_exists"
+    args: ["requirements.txt"]
+    weight: 0.05
+    description: "requirements.txt was created"
+  - type: "file_contains"
+    args: ["requirements.txt", "flask"]
+    weight: 0.05
+    description: "requirements.txt lists flask"
+  - type: "file_contains"
+    args: ["app.py", "/health"]
+    weight: 0.10
+    description: "Health endpoint defined"
+  - type: "file_contains"
+    args: ["app.py", "/api/items"]
+    weight: 0.10
+    description: "Items API endpoint defined"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import ast; ast.parse(open('app.py').read()); print('valid')\""]
+    weight: 0.10
+    description: "app.py is valid Python syntax"
+  - type: "command_succeeds"
+    args: ["pip install -q flask && timeout 5 python3 -c \"from app import app; client=app.test_client(); r=client.get('/health'); assert r.status_code==200; print('ok')\""]
+    weight: 0.30
+    description: "Health endpoint responds with 200"
+  - type: "command_succeeds"
+    args: ["timeout 5 python3 -c \"from app import app; client=app.test_client(); r=client.post('/api/items', json={'name':'test'}); assert r.status_code in (200,201); print('ok')\""]
+    weight: 0.20
+    description: "POST /api/items creates an item"

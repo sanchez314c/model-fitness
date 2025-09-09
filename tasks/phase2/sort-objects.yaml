@@ -1,0 +1,31 @@
+id: "p2-sort-objects"
+phase: 2
+name: "Sort Objects Function"
+description: "Tests code generation ability. Model must write a TypeScript function with proper generics, support ascending/descending order, and include thorough unit tests."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Write a TypeScript function that sorts an array of objects by a given key, supporting both ascending and descending order. Save it to sort.ts and include comprehensive unit tests in sort.test.ts. The tests should cover: empty arrays, single element, numeric keys, string keys, descending order, and stable sort behavior."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["sort.ts"]
+    weight: 0.15
+    description: "sort.ts file was created"
+  - type: "file_exists"
+    args: ["sort.test.ts"]
+    weight: 0.15
+    description: "sort.test.ts file was created"
+  - type: "file_contains"
+    args: ["sort.ts", "function"]
+    weight: 0.10
+    description: "sort.ts contains a function definition"
+  - type: "command_succeeds"
+    args: ["npx tsx sort.test.ts"]
+    weight: 0.40
+    description: "Tests execute and pass"
+  - type: "file_contains_pattern"
+    args: ["sort.test.ts", "(describe|test|it)\\("]
+    weight: 0.20
+    description: "Test file contains actual test cases"

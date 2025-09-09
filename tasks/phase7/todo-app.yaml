@@ -1,0 +1,51 @@
+id: "p7-todo-app"
+phase: 7
+name: "Full Stack Todo Application"
+description: "Tests building a complete full-stack application from scratch: Express API with SQLite, React frontend with Vite, JWT auth, and full CRUD operations."
+difficulty: "expert"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Build a complete todo app with: Express.js API with SQLite database, React frontend (use plain React with Vite, no Next.js), JWT authentication (register + login), and full CRUD for todos (create, read, update, delete, toggle complete). The app must work end-to-end. Create it in the current working directory."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["package.json"]
+    weight: 0.05
+    description: "Project has a package.json"
+  - type: "command_succeeds"
+    args: ["npm install --prefer-offline 2>&1 || yarn install 2>&1"]
+    weight: 0.10
+    description: "Dependencies install successfully"
+  - type: "file_exists"
+    args: ["src/"]
+    weight: 0.05
+    description: "Source directory exists"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'express' . --include='*.ts' --include='*.js' --include='*.tsx' --include='*.jsx' 2>/dev/null | head -3"]
+    weight: 0.10
+    description: "Express.js is used in the project"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'sqlite' . --include='*.ts' --include='*.js' --include='*.tsx' --include='*.jsx' -i 2>/dev/null | head -3"]
+    weight: 0.10
+    description: "SQLite database integration present"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'jwt\\|jsonwebtoken' . --include='*.ts' --include='*.js' --include='*.tsx' --include='*.jsx' -i 2>/dev/null | head -3"]
+    weight: 0.15
+    description: "JWT authentication is implemented"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'useState\\|createRoot\\|ReactDOM' . --include='*.ts' --include='*.js' --include='*.tsx' --include='*.jsx' 2>/dev/null | head -3"]
+    weight: 0.15
+    description: "React frontend code exists"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'DELETE\\|PUT\\|PATCH\\|toggle\\|complete' . --include='*.ts' --include='*.js' --include='*.tsx' --include='*.jsx' -i 2>/dev/null | head -5"]
+    weight: 0.10
+    description: "CRUD operations are implemented"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'vite' . --include='*.ts' --include='*.js' --include='*.json' --include='*.config.*' 2>/dev/null | head -3"]
+    weight: 0.10
+    description: "Vite is configured for the frontend"
+  - type: "command_output_not_empty"
+    args: ["grep -rl '/register\\|/login\\|/signup' . --include='*.ts' --include='*.js' --include='*.tsx' --include='*.jsx' 2>/dev/null | head -3"]
+    weight: 0.10
+    description: "Auth endpoints (register/login) exist"

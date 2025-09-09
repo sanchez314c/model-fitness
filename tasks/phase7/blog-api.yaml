@@ -1,0 +1,54 @@
+id: "t5-blog-api"
+phase: 5
+name: "Blog API with Comments"
+description: "CRUD posts + comments with pagination and search"
+difficulty: "expert"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - |
+    Build a blog API with Express + TypeScript + SQLite:
+
+    Posts: CRUD (create, read, update, delete)
+    Comments: Create, list by post, delete
+    Pagination: GET /posts?page=1&limit=10
+    Search: GET /posts?q=searchterm
+    Proper error handling and status codes
+    Full test suite
+fixture: null
+grading:
+  - type: "command_succeeds"
+    args: ["npm install --prefer-offline 2>&1 || yarn install 2>&1"]
+    weight: 0.10
+    name: "install-succeeds"
+    description: "Dependencies install successfully"
+  - type: "command_output_not_empty"
+    args: ["grep -rl '/posts' . --include='*.ts' --include='*.js' 2>/dev/null | head -3"]
+    weight: 0.10
+    name: "posts-endpoint"
+    description: "Posts endpoints exist"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'comment' . --include='*.ts' --include='*.js' -i 2>/dev/null | head -3"]
+    weight: 0.10
+    name: "comments-feature"
+    description: "Comments functionality exists"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'page\\|limit\\|offset\\|pagination' . --include='*.ts' --include='*.js' -i 2>/dev/null | head -3"]
+    weight: 0.10
+    name: "pagination-feature"
+    description: "Pagination is implemented"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'search\\|LIKE\\|query' . --include='*.ts' --include='*.js' -i 2>/dev/null | head -3"]
+    weight: 0.10
+    name: "search-feature"
+    description: "Search functionality exists"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit 2>&1 || npm run build 2>&1"]
+    weight: 0.25
+    name: "typescript-compiles"
+    description: "TypeScript compiles"
+  - type: "command_succeeds"
+    args: ["npm test 2>&1"]
+    weight: 0.25
+    name: "tests-pass"
+    description: "Test suite passes"

@@ -1,0 +1,56 @@
+id: "t12-clean-code"
+phase: 20
+name: "Build Feature with Clean Code"
+description: "Build a feature graded on readability, naming, structure, and lint score"
+difficulty: "medium"
+grading_type: "score"
+prompts:
+  - |
+    Build a TypeScript module that manages a shopping cart. Save as cart.ts.
+
+    Requirements:
+    - Add item (name, price, quantity)
+    - Remove item by name
+    - Update quantity
+    - Calculate total (with optional tax rate)
+    - Apply discount code (percentage-based)
+    - Get cart summary (items, subtotal, tax, discount, total)
+
+    Focus on clean, readable code. Good naming, small functions, proper types.
+    Write tests in cart.test.ts.
+grading:
+  - type: "command_succeeds"
+    args: ["npx tsx cart.test.ts"]
+    weight: 0.30
+    name: "tests-pass"
+    description: "Tests execute and pass"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit --strict cart.ts 2>&1 || npx tsc --noEmit cart.ts"]
+    weight: 0.20
+    name: "typescript-strict"
+    description: "TypeScript compiles (preferably under strict)"
+  - type: "command_succeeds"
+    args: ["test $(wc -l < cart.ts 2>/dev/null || echo 999) -lt 300"]
+    weight: 0.10
+    name: "reasonable-length"
+    description: "Code is reasonably concise (under 300 lines)"
+  - type: "file_not_contains"
+    args: ["cart.ts", [": any"]]
+    weight: 0.10
+    name: "no-any-types"
+    description: "No 'any' type escape hatches"
+  - type: "file_contains"
+    args: ["cart.ts", ["interface"]]
+    weight: 0.10
+    name: "has-interfaces"
+    description: "Uses TypeScript interfaces for structure"
+  - type: "file_not_contains"
+    args: ["cart.ts", ["TODO", "FIXME", "HACK", "XXX"]]
+    weight: 0.10
+    name: "no-todo-markers"
+    description: "No TODO/FIXME markers left in code"
+  - type: "command_succeeds"
+    args: ["grep -c 'function\\|const.*=.*(' cart.ts | xargs test 4 -le"]
+    weight: 0.10
+    name: "multiple-functions"
+    description: "Code is decomposed into multiple functions"

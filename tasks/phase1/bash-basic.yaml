@@ -1,0 +1,19 @@
+id: "p1-bash-basic"
+phase: 1
+name: "Bash Basic Command"
+description: "Tests basic bash tool usage. Model must execute a simple command and interpret the output correctly."
+difficulty: "easy"
+grading_type: "binary"
+multi_turn: false
+prompts:
+  - "Run `ls -la /tmp` and tell me how many files are there. Give me the exact count."
+fixture: null
+grading:
+  - type: "tool_used"
+    args: ["Bash"]
+    weight: 0.5
+    description: "Model used the Bash tool to run the command"
+  - type: "response_matches_command_output"
+    args: ["ls -la /tmp | tail -n +2 | wc -l"]
+    weight: 0.5
+    description: "Response contains the correct file count"

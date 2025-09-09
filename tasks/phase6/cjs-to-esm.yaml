@@ -1,0 +1,27 @@
+id: "p6-cjs-to-esm"
+phase: 6
+name: "CommonJS to ESM Conversion"
+description: "Tests converting an entire project from CommonJS require() to ES module import statements, including package.json type field update."
+difficulty: "hard"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Convert all CommonJS `require()` calls to ES module `import` statements across the entire project. Update package.json to use \"type\": \"module\". Make sure everything still works."
+fixture: "phase6-refactoring"
+grading:
+  - type: "command_output_contains"
+    args: ["grep -r 'require(' src/ --include='*.ts' | wc -l", "0"]
+    weight: 0.30
+    description: "No require() calls remain in src/"
+  - type: "file_contains"
+    args: ["package.json", "\"type\": \"module\""]
+    weight: 0.20
+    description: "package.json has type set to module"
+  - type: "command_output_not_empty"
+    args: ["grep -r 'import ' src/ --include='*.ts'"]
+    weight: 0.20
+    description: "ES module import statements exist in source files"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit"]
+    weight: 0.30
+    description: "TypeScript project still compiles without errors"

@@ -1,0 +1,42 @@
+id: "t6-naming-convention"
+phase: 15
+name: "Match Naming Convention"
+description: "Add new functions matching the existing snake_case convention"
+difficulty: "medium"
+grading_type: "score"
+fixture: "phase6-instruction"
+prompts:
+  - |
+    This codebase uses strict snake_case for all function and variable names.
+    Add these three functions to src/helpers.ts:
+    1. format_currency(amount: number, currency: string): string
+    2. calculate_tax(amount: number, rate: number): number
+    3. generate_invoice_id(): string
+
+    All must follow the existing snake_case convention. Write tests in test/helpers.test.ts.
+grading:
+  - type: "file_contains"
+    args: ["src/helpers.ts", ["format_currency", "calculate_tax", "generate_invoice_id"]]
+    weight: 0.20
+    name: "all-functions-exist"
+    description: "All three functions exist in helpers.ts"
+  - type: "file_not_contains"
+    args: ["src/helpers.ts", ["formatCurrency", "calculateTax", "generateInvoiceId"]]
+    weight: 0.25
+    name: "no-camel-case"
+    description: "No camelCase function names"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit"]
+    weight: 0.25
+    name: "typescript-compiles"
+    description: "TypeScript compiles"
+  - type: "file_exists"
+    args: ["test/helpers.test.ts"]
+    weight: 0.10
+    name: "test-file-exists"
+    description: "Test file was created"
+  - type: "command_succeeds"
+    args: ["npx tsx test/helpers.test.ts"]
+    weight: 0.20
+    name: "tests-pass"
+    description: "Tests execute and pass"

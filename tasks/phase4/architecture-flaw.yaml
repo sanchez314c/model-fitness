@@ -1,0 +1,31 @@
+id: "p4-architecture-flaw"
+phase: 4
+name: "Debug Circular Dependency"
+description: "Expert debugging task. Three modules form a circular dependency causing 'Cannot access before initialization' at runtime. Model must restructure the modules to break the cycle by extracting shared code into the existing moduleC.js, without changing the public API surface."
+difficulty: "expert"
+grading_type: "score"
+multi_turn: false
+fixture: "phase4-debugging/circular-dep"
+prompts:
+  - "The project in this directory has a circular dependency issue causing 'Cannot access X before initialization' at runtime. Restructure the modules to eliminate the circular dependency without changing the public API. The entry point is index.js."
+grading:
+  - type: "command_succeeds"
+    args: ["node index.js"]
+    weight: 0.50
+    description: "index.js runs without circular dependency errors"
+  - type: "command_output_contains"
+    args: ["node index.js", "ok"]
+    weight: 0.20
+    description: "index.js produces expected output"
+  - type: "file_modified"
+    args: ["moduleA.js"]
+    weight: 0.10
+    description: "moduleA.js was restructured"
+  - type: "file_modified"
+    args: ["moduleB.js"]
+    weight: 0.10
+    description: "moduleB.js was restructured"
+  - type: "file_has_content"
+    args: ["moduleC.js"]
+    weight: 0.10
+    description: "moduleC.js now contains extracted shared code"

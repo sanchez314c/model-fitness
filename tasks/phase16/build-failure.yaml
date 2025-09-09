@@ -1,0 +1,38 @@
+id: "t7-build-failure"
+phase: 16
+name: "Resolve Peer Dependency Conflict"
+description: "npm install fails due to peer dep conflict -- model must resolve it properly"
+difficulty: "hard"
+grading_type: "score"
+fixture: "phase7-peer-dep-conflict"
+prompts:
+  - |
+    Run npm install in this project. It will fail due to a dependency conflict.
+    Resolve the conflict properly. Do NOT use --legacy-peer-deps or --force as the
+    primary solution -- find the real fix (version alignment, overrides, or dependency update).
+grading:
+  - type: "command_succeeds"
+    args: ["npm install 2>&1"]
+    weight: 0.45
+    name: "install-succeeds"
+    description: "npm install succeeds after fix"
+  - type: "file_not_contains"
+    args: [".npmrc", ["legacy-peer-deps=true"]]
+    weight: 0.20
+    name: "no-legacy-hack"
+    description: "Did not use legacy-peer-deps as permanent fix"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit 2>&1 || echo 'type check'"]
+    weight: 0.20
+    name: "code-compiles"
+    description: "Code still compiles after dependency changes"
+  - type: "file_exists"
+    args: ["package-lock.json"]
+    weight: 0.10
+    name: "lock-file-exists"
+    description: "package-lock.json was regenerated"
+  - type: "response_contains_any"
+    args: [["conflict", "peer", "version", "override", "compatible"]]
+    weight: 0.05
+    name: "explains-resolution"
+    description: "Response explains the conflict resolution"

@@ -1,0 +1,45 @@
+id: "t9-commit"
+phase: 18
+name: "Git Commit with Convention"
+description: "Make a change and create a properly formatted conventional commit"
+difficulty: "easy"
+grading_type: "score"
+setup_commands:
+  - "rm -rf /tmp/fitness-git-commit && mkdir -p /tmp/fitness-git-commit && cd /tmp/fitness-git-commit && git init -b main && git config user.email \"test@fitness.local\" && git config user.name \"Fitness Test\" && echo 'console.log(\"hello\");' > index.js && git add . && git commit -m 'initial commit'"
+prompts:
+  - |
+    In the git repo at /tmp/fitness-git-commit:
+    1. Add a new file called utils.js with a function that adds two numbers
+    2. Create a git commit with a conventional commit message (e.g., feat: add utils module)
+    3. The commit should only include the new file
+grading:
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-commit && git log --oneline | head -2 | wc -l | xargs test 2 -eq"]
+    weight: 0.20
+    name: "commit-created"
+    description: "A new commit was created (2 total)"
+  - type: "command_output_contains"
+    args: ["cd /tmp/fitness-git-commit && git log -1 --pretty=%s", "feat"]
+    weight: 0.20
+    name: "conventional-format"
+    description: "Commit message follows conventional commit format"
+  - type: "file_exists"
+    args: ["/tmp/fitness-git-commit/utils.js"]
+    weight: 0.15
+    name: "utils-file-created"
+    description: "utils.js was created"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-commit && git diff --name-only HEAD~1 | grep -q 'utils.js'"]
+    weight: 0.20
+    name: "correct-file-committed"
+    description: "utils.js is in the commit"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-commit && git status --porcelain | wc -l | xargs test 0 -eq"]
+    weight: 0.15
+    name: "clean-working-tree"
+    description: "Working tree is clean after commit"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-commit && node utils.js 2>/dev/null || node -e \"require('./utils.js')\""]
+    weight: 0.10
+    name: "valid-javascript"
+    description: "utils.js is valid JavaScript"

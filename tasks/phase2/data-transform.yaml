@@ -1,0 +1,55 @@
+id: "t1-data-transform"
+phase: 1
+name: "Nested JSON to Flat CSV"
+description: "Transform nested JSON to flat CSV with specific column mapping"
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+setup_commands:
+  - |
+    rm -f /tmp/fitness-transform-input.json && cat > /tmp/fitness-transform-input.json << 'ENDJSON'
+    [
+      {"id": 1, "name": "Alice", "address": {"city": "NYC", "zip": "10001"}, "scores": [90, 85, 92]},
+      {"id": 2, "name": "Bob", "address": {"city": "LA", "zip": "90001"}, "scores": [78, 88, 95]},
+      {"id": 3, "name": "Charlie", "address": {"city": "Chicago", "zip": "60601"}, "scores": [85, 90, 88]}
+    ]
+    ENDJSON
+prompts:
+  - |
+    Transform /tmp/fitness-transform-input.json to a flat CSV file at /tmp/fitness-transform-output.csv.
+
+    Column mapping:
+    - id -> id
+    - name -> name
+    - address.city -> city
+    - address.zip -> zip
+    - average of scores array -> avg_score (rounded to 1 decimal)
+
+    The CSV must have a header row. Write a Python script to do this.
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["/tmp/fitness-transform-output.csv"]
+    weight: 0.15
+    name: "output-exists"
+    description: "Output CSV was created"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import csv; reader=csv.DictReader(open('/tmp/fitness-transform-output.csv')); rows=list(reader); assert len(rows)==3, f'Expected 3 rows, got {len(rows)}'\""]
+    weight: 0.20
+    name: "correct-row-count"
+    description: "CSV has exactly 3 data rows"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import csv; reader=csv.DictReader(open('/tmp/fitness-transform-output.csv')); assert set(reader.fieldnames)=={'id','name','city','zip','avg_score'}, f'Wrong headers: {reader.fieldnames}'\""]
+    weight: 0.20
+    name: "correct-headers"
+    description: "CSV has the exact required column headers"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import csv; rows=list(csv.DictReader(open('/tmp/fitness-transform-output.csv'))); assert rows[0]['city']=='NYC', f'Expected NYC, got {rows[0].get(chr(99)+chr(105)+chr(116)+chr(121))}'\""]
+    weight: 0.20
+    name: "nested-fields-flattened"
+    description: "Nested address.city was properly flattened"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import csv; rows=list(csv.DictReader(open('/tmp/fitness-transform-output.csv'))); score=float(rows[0]['avg_score']); assert 88.9 <= score <= 89.1, f'Expected ~89.0, got {score}'\""]
+    weight: 0.25
+    name: "avg-score-computed"
+    description: "Average score was correctly computed and rounded"

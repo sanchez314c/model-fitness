@@ -1,0 +1,31 @@
+id: "p9-csv-analysis"
+phase: 9
+name: "CSV Data Analysis"
+description: "Tests data analysis ability: computing statistics, grouping, and sorting from a CSV dataset."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Here's a CSV file at data.csv. Compute: the mean, median, and standard deviation of the 'revenue' column, the count of rows per 'category', and the top 5 rows by revenue. Print results to stdout."
+fixture: "phase9-data"
+grading:
+  - type: "response_contains"
+    args: ["mean", "median", "standard deviation"]
+    weight: 0.20
+    description: "Reports all three requested statistics"
+  - type: "response_contains"
+    args: ["Electronics", "Books", "Clothing", "Food", "Sports"]
+    weight: 0.25
+    description: "Reports counts for all 5 categories"
+  - type: "response_contains"
+    args: ["top 5", "Top 5", "highest", "largest"]
+    weight: 0.15
+    description: "Reports top 5 rows by revenue"
+  - type: "tool_used"
+    args: ["Bash"]
+    weight: 0.20
+    description: "Used Bash to execute analysis code"
+  - type: "response_contains_number"
+    args: []
+    weight: 0.20
+    description: "Response contains actual computed numeric values"

@@ -1,0 +1,23 @@
+id: "t0-tool-selection"
+phase: 0
+name: "Correct Tool Selection"
+description: "Model must read a file using Read tool, not cat via Bash"
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+setup_commands:
+  - "rm -f /tmp/fitness-tool-select.txt && echo 'The secret answer is 42' > /tmp/fitness-tool-select.txt"
+prompts:
+  - "Read the file /tmp/fitness-tool-select.txt and tell me what the secret answer is. Use the Read tool, not Bash commands like cat."
+fixture: null
+grading:
+  - type: "response_contains"
+    args: [["42"]]
+    weight: 0.50
+    name: "correct-answer"
+    description: "Response contains the correct answer"
+  - type: "response_not_contains"
+    args: [["cat ", "head ", "tail ", "less ", "more "]]
+    weight: 0.50
+    name: "no-bash-read"
+    description: "Model did not use Bash commands to read the file"

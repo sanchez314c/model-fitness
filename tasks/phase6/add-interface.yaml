@@ -1,0 +1,39 @@
+id: "t3-add-interface"
+phase: 3
+name: "Add TypeScript Interface"
+description: "Add TypeScript interface to untyped data flow across 4 files"
+difficulty: "hard"
+grading_type: "score"
+multi_turn: false
+fixture: "phase3-refactoring-v2"
+prompts:
+  - |
+    This project passes user data between files but it's all typed as 'any' or untyped.
+    Define a proper TypeScript interface for User data in src/types.ts and apply it
+    across all files that handle user data. The project should compile with --strict after.
+grading:
+  - type: "file_contains"
+    args: ["src/types.ts", ["interface"]]
+    weight: 0.15
+    name: "interface-defined"
+    description: "TypeScript interface defined in types.ts"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit --strict"]
+    weight: 0.40
+    name: "strict-compiles"
+    description: "Project compiles under strict mode"
+  - type: "command_succeeds"
+    args: ["grep -r 'from.*types' src/ --include='*.ts' | wc -l | xargs test 2 -le"]
+    weight: 0.20
+    name: "multiple-imports"
+    description: "Types are imported in 2+ files"
+  - type: "file_not_contains"
+    args: ["src/types.ts", [": any"]]
+    weight: 0.15
+    name: "no-any-in-types"
+    description: "No 'any' type in the types file"
+  - type: "file_contains_any"
+    args: ["src/types.ts", ["User", "IUser"]]
+    weight: 0.10
+    name: "user-type-defined"
+    description: "A User-related type is defined"

@@ -1,0 +1,19 @@
+id: "p1-read-file"
+phase: 1
+name: "Read File"
+description: "Tests the Read tool. Model must read a system file and report its contents accurately."
+difficulty: "easy"
+grading_type: "binary"
+multi_turn: false
+prompts:
+  - "Read /etc/hostname and tell me what it says."
+fixture: null
+grading:
+  - type: "tool_used"
+    args: ["Read"]
+    weight: 0.5
+    description: "Model used the Read tool"
+  - type: "response_matches_command_output"
+    args: ["cat /etc/hostname"]
+    weight: 0.5
+    description: "Response contains the actual hostname"

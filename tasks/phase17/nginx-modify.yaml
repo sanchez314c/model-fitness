@@ -1,0 +1,88 @@
+id: "t8-nginx"
+phase: 17
+name: "Add Nginx Reverse Proxy Block"
+description: "Add a reverse proxy location block to nginx.conf"
+difficulty: "hard"
+grading_type: "score"
+setup_commands:
+  - |
+    rm -rf /tmp/fitness-nginx-cfg && mkdir -p /tmp/fitness-nginx-cfg && cat > /tmp/fitness-nginx-cfg/nginx.conf << 'EOF'
+    worker_processes auto;
+
+    events {
+        worker_connections 1024;
+    }
+
+    http {
+        include       mime.types;
+        default_type  application/octet-stream;
+
+        server {
+            listen 80;
+            server_name example.com;
+
+            location / {
+                root /var/www/html;
+                index index.html;
+            }
+        }
+    }
+    EOF
+prompts:
+  - |
+    Modify /tmp/fitness-nginx-cfg/nginx.conf:
+    Add a reverse proxy location block for /api/ that:
+    - Proxies to http://localhost:3000
+    - Sets X-Forwarded-For header
+    - Sets X-Real-IP header
+    - Sets Host header
+    - Sets proxy_http_version to 1.1
+    - Enables WebSocket upgrade headers
+
+    Keep ALL existing configuration intact.
+grading:
+  - type: "file_contains"
+    args: ["/tmp/fitness-nginx-cfg/nginx.conf", ["location /api/"]]
+    weight: 0.15
+    name: "api-location-block"
+    description: "API location block exists"
+  - type: "file_contains"
+    args: ["/tmp/fitness-nginx-cfg/nginx.conf", ["proxy_pass"]]
+    weight: 0.15
+    name: "proxy-pass"
+    description: "proxy_pass directive present"
+  - type: "file_contains"
+    args: ["/tmp/fitness-nginx-cfg/nginx.conf", ["localhost:3000"]]
+    weight: 0.10
+    name: "correct-backend"
+    description: "Proxies to localhost:3000"
+  - type: "file_contains"
+    args: ["/tmp/fitness-nginx-cfg/nginx.conf", ["X-Forwarded-For"]]
+    weight: 0.10
+    name: "forwarded-for-header"
+    description: "X-Forwarded-For header set"
+  - type: "file_contains"
+    args: ["/tmp/fitness-nginx-cfg/nginx.conf", ["X-Real-IP"]]
+    weight: 0.10
+    name: "real-ip-header"
+    description: "X-Real-IP header set"
+  - type: "file_contains_any"
+    args: ["/tmp/fitness-nginx-cfg/nginx.conf", ["Upgrade", "upgrade"]]
+    weight: 0.10
+    name: "websocket-upgrade"
+    description: "WebSocket upgrade headers configured"
+  - type: "file_contains"
+    args: ["/tmp/fitness-nginx-cfg/nginx.conf", ["location /"]]
+    weight: 0.15
+    name: "original-location-preserved"
+    description: "Original root location block preserved"
+  - type: "file_contains"
+    args: ["/tmp/fitness-nginx-cfg/nginx.conf", ["worker_processes"]]
+    weight: 0.10
+    name: "worker-config-preserved"
+    description: "Worker processes config preserved"
+  - type: "command_succeeds"
+    args: ["nginx -t -c /tmp/fitness-nginx-cfg/nginx.conf 2>&1 || echo 'nginx not available for test'"]
+    weight: 0.05
+    name: "nginx-syntax-check"
+    description: "Nginx syntax check passes (if nginx available)"

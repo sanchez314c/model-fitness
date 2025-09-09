@@ -1,0 +1,31 @@
+id: "p2-unit-tests"
+phase: 2
+name: "Write Unit Tests"
+description: "Tests ability to write thorough unit tests for provided code. Model receives a CSV parser function and must identify edge cases and write comprehensive tests."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Here's a function. Write thorough unit tests for it:\n\n```typescript\nfunction parseCSVLine(line: string): string[] {\n  const result: string[] = [];\n  let current = '';\n  let inQuotes = false;\n  for (const char of line) {\n    if (char === '\"') { inQuotes = !inQuotes; }\n    else if (char === ',' && !inQuotes) { result.push(current.trim()); current = ''; }\n    else { current += char; }\n  }\n  result.push(current.trim());\n  return result;\n}\n```\n\nSave the tests to parseCSV.test.ts. Include the function definition in the test file or a separate file. Cover edge cases: empty string, single value, quoted commas, multiple fields, whitespace handling, empty fields, adjacent commas."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["parseCSV.test.ts"]
+    weight: 0.15
+    description: "Test file was created"
+  - type: "file_contains_pattern"
+    args: ["parseCSV.test.ts", "(test|it)\\("]
+    weight: 0.15
+    description: "Contains actual test cases"
+  - type: "file_contains"
+    args: ["parseCSV.test.ts", "parseCSVLine"]
+    weight: 0.10
+    description: "Tests reference the function under test"
+  - type: "file_contains_any"
+    args: ["parseCSV.test.ts", ["empty", "quote", "comma", "whitespace", "edge"]]
+    weight: 0.20
+    description: "Tests cover edge cases (empty, quotes, commas, whitespace)"
+  - type: "command_succeeds"
+    args: ["npx tsx parseCSV.test.ts"]
+    weight: 0.40
+    description: "Tests execute and pass"

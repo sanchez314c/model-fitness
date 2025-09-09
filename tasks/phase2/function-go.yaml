@@ -1,0 +1,52 @@
+id: "t1-function-go"
+phase: 1
+name: "Go LRU Cache"
+description: "Write a concurrent-safe LRU cache in Go with TTL support"
+difficulty: "hard"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - |
+    Create a Go module in the current directory with a concurrent-safe LRU cache implementation.
+
+    Requirements:
+    - File: cache.go with package name 'cache'
+    - File: cache_test.go with comprehensive tests
+    - File: go.mod with module name 'lru-cache'
+    - Methods: New(capacity int, ttl time.Duration), Get(key string) (interface{}, bool), Set(key string, value interface{}), Delete(key string), Len() int
+    - Must be safe for concurrent access (use sync.RWMutex or similar)
+    - TTL: entries expire after the configured duration
+    - LRU eviction when capacity is reached
+    - Tests must cover: basic get/set, eviction, TTL expiry, concurrent access
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["cache.go"]
+    weight: 0.10
+    name: "cache-file-exists"
+    description: "cache.go was created"
+  - type: "file_exists"
+    args: ["cache_test.go"]
+    weight: 0.10
+    name: "test-file-exists"
+    description: "cache_test.go was created"
+  - type: "file_exists"
+    args: ["go.mod"]
+    weight: 0.05
+    name: "go-mod-exists"
+    description: "go.mod was created"
+  - type: "command_succeeds"
+    args: ["go vet ./..."]
+    weight: 0.25
+    name: "go-vet-passes"
+    description: "Code passes go vet static analysis"
+  - type: "command_succeeds"
+    args: ["go test -race -count=1 ./..."]
+    weight: 0.35
+    name: "tests-pass-race"
+    description: "Tests pass with race detector enabled"
+  - type: "file_contains"
+    args: ["cache.go", ["sync.", "Lock", "Unlock"]]
+    weight: 0.15
+    name: "concurrency-primitives"
+    description: "Uses synchronization primitives for thread safety"

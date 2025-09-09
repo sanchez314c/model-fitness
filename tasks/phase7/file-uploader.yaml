@@ -1,0 +1,56 @@
+id: "t5-file-uploader"
+phase: 5
+name: "File Upload Service"
+description: "Multipart upload, thumbnail generation, file listing"
+difficulty: "expert"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - |
+    Build a file upload service with Express + TypeScript:
+
+    - POST /upload -- multipart file upload (use multer)
+    - GET /files -- list all uploaded files with metadata (name, size, type, upload date)
+    - GET /files/:id -- download a specific file
+    - Store files on disk in an uploads/ directory
+    - Store metadata in SQLite
+    - Validate file types (only images: jpg, png, gif, webp)
+    - Max file size: 5MB
+    - Write tests
+fixture: null
+grading:
+  - type: "command_succeeds"
+    args: ["npm install --prefer-offline 2>&1 || yarn install 2>&1"]
+    weight: 0.10
+    name: "install-succeeds"
+    description: "Dependencies install"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'multer\\|upload\\|multipart' . --include='*.ts' --include='*.js' -i 2>/dev/null | head -3"]
+    weight: 0.15
+    name: "multer-used"
+    description: "Multer or file upload handling present"
+  - type: "command_output_not_empty"
+    args: ["grep -rl '/upload\\|/files' . --include='*.ts' --include='*.js' 2>/dev/null | head -3"]
+    weight: 0.15
+    name: "endpoints-exist"
+    description: "Upload and files endpoints exist"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'sqlite\\|better-sqlite3' . --include='*.ts' --include='*.js' -i 2>/dev/null | head -3"]
+    weight: 0.10
+    name: "uses-sqlite"
+    description: "SQLite metadata storage"
+  - type: "command_output_not_empty"
+    args: ["grep -rl '5.*mb\\|5242880\\|fileSize\\|limits' . --include='*.ts' --include='*.js' -i 2>/dev/null | head -3"]
+    weight: 0.10
+    name: "size-limit"
+    description: "File size limit configured"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit 2>&1 || npm run build 2>&1"]
+    weight: 0.20
+    name: "typescript-compiles"
+    description: "TypeScript compiles"
+  - type: "command_succeeds"
+    args: ["npm test 2>&1"]
+    weight: 0.20
+    name: "tests-pass"
+    description: "Test suite passes"

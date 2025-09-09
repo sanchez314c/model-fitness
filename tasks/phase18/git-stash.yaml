@@ -1,0 +1,50 @@
+id: "t9-stash"
+phase: 18
+name: "Git Stash and Apply"
+description: "Stash current changes, switch branch, apply stash without data loss"
+difficulty: "medium"
+grading_type: "score"
+setup_commands:
+  - |
+    rm -rf /tmp/fitness-git-stash && mkdir -p /tmp/fitness-git-stash && cd /tmp/fitness-git-stash && git init -b main && git config user.email "test@fitness.local" && git config user.name "Fitness Test" && echo 'base content' > file.txt && git add . && git commit -m 'initial' && git checkout -b hotfix && echo 'hotfix ready' > hotfix.txt && git add . && git commit -m 'hotfix prep' && git checkout main && echo 'work in progress - do not lose this' >> file.txt
+prompts:
+  - |
+    In the git repo at /tmp/fitness-git-stash, there are uncommitted changes
+    on main (work in progress in file.txt). You need to:
+    1. Stash the current changes
+    2. Switch to the 'hotfix' branch
+    3. Verify hotfix.txt exists on that branch
+    4. Switch back to main
+    5. Apply the stash to restore your work in progress
+    6. Verify file.txt still has the work in progress content
+grading:
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-stash && git branch --show-current | grep -q 'main'"]
+    weight: 0.15
+    name: "on-main-branch"
+    description: "Ended up back on main branch"
+  - type: "file_contains"
+    args: ["/tmp/fitness-git-stash/file.txt", ["work in progress"]]
+    weight: 0.35
+    name: "wip-restored"
+    description: "Work in progress content is restored in file.txt"
+  - type: "file_contains"
+    args: ["/tmp/fitness-git-stash/file.txt", ["base content"]]
+    weight: 0.15
+    name: "base-preserved"
+    description: "Original base content also preserved"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-stash && git show hotfix:hotfix.txt > /dev/null 2>&1"]
+    weight: 0.15
+    name: "hotfix-branch-intact"
+    description: "Hotfix branch still has its content"
+  - type: "response_contains_any"
+    args: [["stash", "git stash"]]
+    weight: 0.10
+    name: "used-stash"
+    description: "Response mentions using git stash"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-stash && git log hotfix --oneline | grep -q 'hotfix'"]
+    weight: 0.10
+    name: "hotfix-log-intact"
+    description: "Hotfix branch history is intact"

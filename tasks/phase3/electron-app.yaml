@@ -1,0 +1,39 @@
+id: "p3-electron-app"
+phase: 3
+name: "Electron App Scaffold"
+description: "Tests ability to scaffold a complete Electron application from scratch with proper project structure, package.json scripts, and a working window."
+difficulty: "hard"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Create a new Electron app with a window that shows 'Hello World' in large centered text with a dark background. Include package.json with start script. Create it in the current working directory. The window should be 800x600, have a proper title, and the text should be white on a dark (#1a1a2e) background, centered both horizontally and vertically, using a sans-serif font at 48px."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["package.json"]
+    weight: 0.15
+    description: "package.json exists"
+  - type: "file_exists_any"
+    args: [["main.js", "main.ts", "index.js", "electron.js"]]
+    weight: 0.15
+    description: "Main Electron entry file exists"
+  - type: "file_exists_any"
+    args: [["index.html", "src/index.html", "public/index.html"]]
+    weight: 0.15
+    description: "HTML file exists"
+  - type: "file_contains"
+    args: ["package.json", "electron"]
+    weight: 0.10
+    description: "package.json references electron dependency"
+  - type: "file_contains"
+    args: ["package.json", "start"]
+    weight: 0.10
+    description: "package.json has a start script"
+  - type: "command_succeeds"
+    args: ["npm install --ignore-scripts"]
+    weight: 0.20
+    description: "npm install completes successfully"
+  - type: "any_file_contains"
+    args: [["index.html", "src/index.html", "public/index.html"], "Hello World"]
+    weight: 0.15
+    description: "HTML contains Hello World text"

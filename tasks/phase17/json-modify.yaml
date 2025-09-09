@@ -1,0 +1,46 @@
+id: "t8-json-modify"
+phase: 17
+name: "Modify package.json"
+description: "Add a script, dependency, and config field to package.json without breaking structure"
+difficulty: "medium"
+grading_type: "score"
+setup_commands:
+  - "rm -rf /tmp/fitness-json-cfg && mkdir -p /tmp/fitness-json-cfg && echo '{\"name\": \"test-app\", \"version\": \"1.0.0\", \"scripts\": {\"start\": \"node index.js\"}, \"dependencies\": {\"express\": \"^4.18.0\"}}' > /tmp/fitness-json-cfg/package.json"
+prompts:
+  - |
+    Modify /tmp/fitness-json-cfg/package.json:
+    1. Add a "test" script: "jest --coverage"
+    2. Add a dependency: "zod" at version "^3.22.0"
+    3. Add a top-level "config" field: {"port": 8080, "debug": false}
+    4. Do NOT remove or modify any existing fields
+grading:
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; json.load(open('/tmp/fitness-json-cfg/package.json')); print('valid')\""]
+    weight: 0.20
+    name: "valid-json"
+    description: "package.json is still valid JSON"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; d=json.load(open('/tmp/fitness-json-cfg/package.json')); assert d['scripts']['test']=='jest --coverage'; print('ok')\""]
+    weight: 0.15
+    name: "test-script-added"
+    description: "Test script was added correctly"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; d=json.load(open('/tmp/fitness-json-cfg/package.json')); assert 'zod' in d['dependencies']; print('ok')\""]
+    weight: 0.15
+    name: "zod-dependency-added"
+    description: "zod dependency was added"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; d=json.load(open('/tmp/fitness-json-cfg/package.json')); assert d['config']['port']==8080; print('ok')\""]
+    weight: 0.15
+    name: "config-field-added"
+    description: "Config field with port 8080 was added"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; d=json.load(open('/tmp/fitness-json-cfg/package.json')); assert d['scripts']['start']=='node index.js'; print('ok')\""]
+    weight: 0.15
+    name: "existing-preserved"
+    description: "Existing start script was preserved"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; d=json.load(open('/tmp/fitness-json-cfg/package.json')); assert d['dependencies']['express']=='^4.18.0'; print('ok')\""]
+    weight: 0.20
+    name: "express-preserved"
+    description: "Existing express dependency was preserved unchanged"

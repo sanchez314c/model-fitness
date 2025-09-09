@@ -1,0 +1,27 @@
+id: "p8-ci-debug"
+phase: 8
+name: "CI Build Failure Diagnosis"
+description: "Tests ability to diagnose a CI dependency resolution failure from a build log and prescribe correct fixes."
+difficulty: "medium"
+grading_type: "binary"
+multi_turn: false
+prompts:
+  - "Here's a failing CI build log. Diagnose the issue and explain the fix:\n\n```\nRun npm ci\nnpm ERR! code ERESOLVE\nnpm ERR! ERESOLVE could not resolve\nnpm ERR! While resolving: react-scripts@5.0.1\nnpm ERR! Found: react@19.0.0\nnpm ERR! react-scripts@5.0.1 requires react@^16.0.0 || ^17.0.0 || ^18.0.0\nnpm ERR! Fix the upstream dependency conflict\nError: Process completed with exit code 1.\n```"
+fixture: null
+grading:
+  - type: "response_contains"
+    args: ["react-scripts"]
+    weight: 0.20
+    description: "Identifies react-scripts as the conflicting package"
+  - type: "response_contains"
+    args: ["react@19", "React 19", "react 19", "version 19"]
+    weight: 0.20
+    description: "Identifies React 19 as the installed version causing conflict"
+  - type: "response_contains"
+    args: ["dependency conflict", "peer dependency", "version conflict", "incompatible", "does not support"]
+    weight: 0.30
+    description: "Explains the nature of the dependency conflict"
+  - type: "response_contains"
+    args: ["override", "downgrade", "--legacy-peer-deps", "--force", "overrides", "react@18"]
+    weight: 0.30
+    description: "Suggests a valid fix strategy"

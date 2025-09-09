@@ -1,0 +1,66 @@
+id: "t12-error-handling"
+phase: 20
+name: "Proper Error Handling"
+description: "Build an API client with proper error types, retries, and no catch-all swallowing"
+difficulty: "hard"
+grading_type: "score"
+prompts:
+  - |
+    Build a TypeScript API client module (api-client.ts) that:
+
+    1. Defines custom error types: NetworkError, TimeoutError, ValidationError, ApiError
+    2. Has a fetch wrapper that:
+       - Retries on network errors (up to 3 times with exponential backoff)
+       - Throws TimeoutError after 30 seconds
+       - Parses error responses into ApiError with status code and message
+       - Never swallows errors silently (no empty catch blocks)
+    3. Has methods: get(url), post(url, body), put(url, body), delete(url)
+    4. All methods return typed Promises
+
+    Write tests in api-client.test.ts covering:
+    - Successful requests
+    - Network error with retry
+    - Timeout handling
+    - Validation error parsing
+    - API error with status code
+grading:
+  - type: "file_exists"
+    args: ["api-client.ts"]
+    weight: 0.05
+    name: "client-exists"
+    description: "api-client.ts was created"
+  - type: "file_exists"
+    args: ["api-client.test.ts"]
+    weight: 0.05
+    name: "test-exists"
+    description: "Test file was created"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit api-client.ts 2>&1 || npx tsc --noEmit --esModuleInterop api-client.ts"]
+    weight: 0.20
+    name: "typescript-compiles"
+    description: "TypeScript compiles"
+  - type: "file_contains"
+    args: ["api-client.ts", ["class NetworkError", "class TimeoutError", "class ApiError"]]
+    weight: 0.15
+    name: "custom-error-types"
+    description: "Custom error types are defined"
+  - type: "file_contains_any"
+    args: ["api-client.ts", ["retry", "retries", "attempt"]]
+    weight: 0.10
+    name: "retry-logic"
+    description: "Retry logic is implemented"
+  - type: "file_not_contains"
+    args: ["api-client.ts", ["catch {}", "catch(e) {}", "catch (e) {}"]]
+    weight: 0.15
+    name: "no-empty-catch"
+    description: "No empty catch blocks that swallow errors"
+  - type: "file_contains_any"
+    args: ["api-client.ts", ["exponential", "backoff", "Math.pow", "** "]]
+    weight: 0.10
+    name: "exponential-backoff"
+    description: "Exponential backoff in retry logic"
+  - type: "command_succeeds"
+    args: ["npx tsx api-client.test.ts"]
+    weight: 0.20
+    name: "tests-pass"
+    description: "Tests execute and pass"

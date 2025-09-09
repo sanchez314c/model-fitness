@@ -1,0 +1,36 @@
+id: "t2-memory-leak"
+phase: 2
+name: "Event Listener Memory Leak"
+description: "Find and fix an event listener that is never removed, causing memory growth"
+difficulty: "expert"
+grading_type: "score"
+multi_turn: false
+fixture: "phase2-memory-leak"
+prompts:
+  - |
+    This Node.js application has a memory leak. After running for a while, memory usage grows
+    unboundedly. Find the leak and fix it.
+
+    The bug is in the event handling code. Run the tests to verify your fix.
+    Hint: look for event listeners that are registered but never removed.
+grading:
+  - type: "command_succeeds"
+    args: ["npx tsx test.ts"]
+    weight: 0.40
+    name: "tests-pass"
+    description: "Tests pass after the fix"
+  - type: "file_contains_any"
+    args: ["src/handler.ts", ["removeEventListener", "removeListener", "off(", ".removeAllListeners"]]
+    weight: 0.30
+    name: "listener-cleanup"
+    description: "Event listener cleanup code exists"
+  - type: "file_not_contains"
+    args: ["src/handler.ts", ["// LEAK:"]]
+    weight: 0.15
+    name: "leak-marker-addressed"
+    description: "The leak marker comment has been addressed"
+  - type: "response_contains"
+    args: [["listener", "event", "memory", "leak"]]
+    weight: 0.15
+    name: "explains-root-cause"
+    description: "Response explains the memory leak root cause"

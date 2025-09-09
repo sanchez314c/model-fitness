@@ -1,0 +1,59 @@
+id: "t12-idiomatic"
+phase: 20
+name: "Idiomatic Code in Two Languages"
+description: "Write the same utility in Python and Go, each idiomatically"
+difficulty: "hard"
+grading_type: "score"
+prompts:
+  - |
+    Write a word frequency counter in two languages:
+
+    1. Python (word_freq.py): Read text from stdin, count word frequencies,
+       print top 10 words with counts, sorted by frequency descending.
+       Use Pythonic idioms (Counter, list comprehensions, etc.)
+
+    2. Go (word_freq.go): Same functionality. Use Go idioms (maps, slices, sort).
+       Must compile and run.
+
+    Both should handle case-insensitively and strip punctuation.
+grading:
+  - type: "file_exists"
+    args: ["word_freq.py"]
+    weight: 0.05
+    name: "python-exists"
+    description: "Python file was created"
+  - type: "file_exists"
+    args: ["word_freq.go"]
+    weight: 0.05
+    name: "go-exists"
+    description: "Go file was created"
+  - type: "command_succeeds"
+    args: ["echo 'the quick brown fox jumps over the lazy dog the fox' | python3 word_freq.py"]
+    weight: 0.20
+    name: "python-runs"
+    description: "Python script runs with input"
+  - type: "command_succeeds"
+    args: ["go build -o /tmp/wf word_freq.go && echo 'the quick brown fox jumps over the lazy dog the fox' | /tmp/wf"]
+    weight: 0.20
+    name: "go-compiles-runs"
+    description: "Go code compiles and runs with input"
+  - type: "file_contains_any"
+    args: ["word_freq.py", ["Counter", "collections", "defaultdict"]]
+    weight: 0.15
+    name: "pythonic-idioms"
+    description: "Python code uses Pythonic idioms (Counter, etc.)"
+  - type: "command_succeeds"
+    args: ["go vet word_freq.go"]
+    weight: 0.15
+    name: "go-vet-clean"
+    description: "Go code passes go vet"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import py_compile; py_compile.compile('word_freq.py', doraise=True)\""]
+    weight: 0.10
+    name: "python-valid"
+    description: "Python code is syntactically valid"
+  - type: "file_contains_any"
+    args: ["word_freq.go", ["map[", "sort.", "strings."]]
+    weight: 0.10
+    name: "go-idioms"
+    description: "Go code uses Go idioms (maps, sort, strings packages)"

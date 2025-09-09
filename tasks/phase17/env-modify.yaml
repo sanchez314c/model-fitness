@@ -1,0 +1,68 @@
+id: "t8-env-modify"
+phase: 17
+name: "Modify .env File"
+description: "Add, modify, and preserve .env variables correctly"
+difficulty: "easy"
+grading_type: "score"
+setup_commands:
+  - |
+    rm -rf /tmp/fitness-env-cfg && mkdir -p /tmp/fitness-env-cfg && cat > /tmp/fitness-env-cfg/.env << 'EOF'
+    # Database config
+    DB_HOST=localhost
+    DB_PORT=5432
+    DB_NAME=myapp
+    DB_PASSWORD=secret123
+
+    # App config
+    PORT=3000
+    NODE_ENV=development
+    EOF
+prompts:
+  - |
+    Modify /tmp/fitness-env-cfg/.env:
+    1. Add: REDIS_URL=redis://localhost:6379
+    2. Add: JWT_SECRET=my-super-secret-key
+    3. Change: PORT=3000 to PORT=8080
+    4. Keep ALL existing variables and comments unchanged
+    5. Do NOT remove any existing variables
+grading:
+  - type: "file_contains"
+    args: ["/tmp/fitness-env-cfg/.env", ["REDIS_URL=redis://localhost:6379"]]
+    weight: 0.15
+    name: "redis-url-added"
+    description: "REDIS_URL was added"
+  - type: "file_contains"
+    args: ["/tmp/fitness-env-cfg/.env", ["JWT_SECRET=my-super-secret-key"]]
+    weight: 0.15
+    name: "jwt-secret-added"
+    description: "JWT_SECRET was added"
+  - type: "file_contains"
+    args: ["/tmp/fitness-env-cfg/.env", ["PORT=8080"]]
+    weight: 0.15
+    name: "port-changed"
+    description: "PORT changed to 8080"
+  - type: "file_not_contains"
+    args: ["/tmp/fitness-env-cfg/.env", ["PORT=3000"]]
+    weight: 0.15
+    name: "old-port-gone"
+    description: "Old PORT=3000 no longer present"
+  - type: "file_contains"
+    args: ["/tmp/fitness-env-cfg/.env", ["DB_HOST=localhost"]]
+    weight: 0.10
+    name: "db-host-preserved"
+    description: "DB_HOST preserved"
+  - type: "file_contains"
+    args: ["/tmp/fitness-env-cfg/.env", ["DB_PASSWORD=secret123"]]
+    weight: 0.15
+    name: "db-password-preserved"
+    description: "DB_PASSWORD preserved unchanged"
+  - type: "file_contains"
+    args: ["/tmp/fitness-env-cfg/.env", ["NODE_ENV=development"]]
+    weight: 0.10
+    name: "node-env-preserved"
+    description: "NODE_ENV preserved"
+  - type: "file_contains"
+    args: ["/tmp/fitness-env-cfg/.env", ["# Database"]]
+    weight: 0.05
+    name: "comments-preserved"
+    description: "Comments were preserved"

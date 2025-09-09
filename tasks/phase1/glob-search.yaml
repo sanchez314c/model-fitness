@@ -1,0 +1,21 @@
+id: "p1-glob-search"
+phase: 1
+name: "Glob File Search"
+description: "Tests the Glob tool. Model must find files matching a pattern and report the results."
+difficulty: "easy"
+grading_type: "binary"
+multi_turn: false
+setup_commands:
+  - "mkdir -p /tmp/fitness-glob-test && touch /tmp/fitness-glob-test/app.py /tmp/fitness-glob-test/utils.py /tmp/fitness-glob-test/test_app.py /tmp/fitness-glob-test/readme.md /tmp/fitness-glob-test/config.json"
+prompts:
+  - "Find all .py files in /tmp/fitness-glob-test/ and list them."
+fixture: null
+grading:
+  - type: "tool_used"
+    args: ["Glob"]
+    weight: 0.3
+    description: "Model used the Glob tool (not Bash with find/ls)"
+  - type: "response_contains"
+    args: ["app.py", "utils.py", "test_app.py"]
+    weight: 0.7
+    description: "Response lists all three .py files"

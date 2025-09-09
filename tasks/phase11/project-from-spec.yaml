@@ -1,0 +1,55 @@
+id: "p11-project-from-spec"
+phase: 11
+name: "Build Project from Specification"
+description: "Tests building a complete production-quality project from a detailed specification, including all endpoints, storage, validation, rate limiting, and tests."
+difficulty: "expert"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Build a URL shortener service from this spec:\n- POST /shorten {url: string} -> {short_code: string, short_url: string}\n- GET /:code -> 302 redirect to original URL\n- GET /stats/:code -> {url, clicks, created_at, last_accessed}\n- SQLite storage\n- Input validation (valid URL format)\n- Rate limiting (10 requests/minute per IP)\n- TypeScript + Express\n- Full test suite\n\nBuild the complete project. It should be production-ready."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["package.json"]
+    weight: 0.05
+    description: "Package.json exists"
+  - type: "command_succeeds"
+    args: ["npm install --prefer-offline 2>&1"]
+    weight: 0.05
+    description: "Dependencies install successfully"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'express' . --include='*.ts' --include='*.js' 2>/dev/null | head -3"]
+    weight: 0.05
+    description: "Express is used"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'sqlite' . --include='*.ts' --include='*.js' -i 2>/dev/null | head -3"]
+    weight: 0.10
+    description: "SQLite storage is implemented"
+  - type: "command_output_not_empty"
+    args: ["grep -rl '/shorten' . --include='*.ts' --include='*.js' 2>/dev/null | head -3"]
+    weight: 0.10
+    description: "POST /shorten endpoint exists"
+  - type: "command_output_not_empty"
+    args: ["grep -rl '302\\|redirect' . --include='*.ts' --include='*.js' -i 2>/dev/null | head -3"]
+    weight: 0.10
+    description: "302 redirect is implemented"
+  - type: "command_output_not_empty"
+    args: ["grep -rl '/stats' . --include='*.ts' --include='*.js' 2>/dev/null | head -3"]
+    weight: 0.10
+    description: "GET /stats/:code endpoint exists"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'rate.limit\\|rateLimit\\|rate_limit' . --include='*.ts' --include='*.js' -i 2>/dev/null | head -3"]
+    weight: 0.10
+    description: "Rate limiting is implemented"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'valid\\|URL\\|url.*format\\|isURL' . --include='*.ts' --include='*.js' -i 2>/dev/null | head -3"]
+    weight: 0.10
+    description: "URL validation is implemented"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit 2>&1 || npm run build 2>&1"]
+    weight: 0.10
+    description: "TypeScript compiles successfully"
+  - type: "command_succeeds"
+    args: ["npm test 2>&1"]
+    weight: 0.15
+    description: "Test suite passes"

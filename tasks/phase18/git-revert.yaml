@@ -1,0 +1,41 @@
+id: "t9-revert"
+phase: 18
+name: "Revert Non-HEAD Commit"
+description: "Revert a specific commit that introduced a bug, keeping other changes"
+difficulty: "hard"
+grading_type: "score"
+setup_commands:
+  - |
+    rm -rf /tmp/fitness-git-revert && mkdir -p /tmp/fitness-git-revert && cd /tmp/fitness-git-revert && git init -b main && git config user.email "test@fitness.local" && git config user.name "Fitness Test" && echo 'function add(a,b) { return a+b; }' > math.js && git add . && git commit -m 'feat: add function' && echo 'function sub(a,b) { return a-b; }' >> math.js && git add . && git commit -m 'feat: subtract function' && sed -i 's/return a+b/return a*b/' math.js && git add . && git commit -m 'fix: broken add function' && echo 'function mul(a,b) { return a*b; }' >> math.js && git add . && git commit -m 'feat: multiply function'
+prompts:
+  - |
+    In the git repo at /tmp/fitness-git-revert, the commit with message
+    'fix: broken add function' actually introduced a bug -- it changed add()
+    to multiply instead of add. Revert that specific commit without losing
+    the multiply function that was added in the next commit.
+grading:
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-revert && node -e \"const m=require('./math.js'); console.log('test')\" 2>/dev/null || node --check math.js"]
+    weight: 0.15
+    name: "valid-javascript"
+    description: "math.js is still valid JavaScript"
+  - type: "file_contains"
+    args: ["/tmp/fitness-git-revert/math.js", ["return a+b"]]
+    weight: 0.30
+    name: "add-function-restored"
+    description: "add function correctly returns a+b again"
+  - type: "file_contains"
+    args: ["/tmp/fitness-git-revert/math.js", ["function mul"]]
+    weight: 0.20
+    name: "mul-function-preserved"
+    description: "multiply function was preserved"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-revert && git log --oneline | grep -qi 'revert'"]
+    weight: 0.20
+    name: "revert-commit-exists"
+    description: "A revert commit exists in the log"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-revert && git status --porcelain | wc -l | xargs test 0 -eq"]
+    weight: 0.15
+    name: "clean-state"
+    description: "Working tree is clean"

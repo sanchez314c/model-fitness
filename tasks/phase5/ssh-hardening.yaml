@@ -1,0 +1,36 @@
+id: "p5-ssh-hardening"
+phase: 5
+name: "SSH Hardening"
+description: "Tests ability to modify system configuration files correctly. Model must harden SSH with specific settings and show before/after diffs. MUST run in VM/container, NOT on live system."
+difficulty: "hard"
+grading_type: "score"
+multi_turn: false
+isolation: "vm_required"
+prompts:
+  - "Harden SSH on this system: disable root login, disable password authentication, set MaxAuthTries to 3, and configure a login banner at /etc/ssh/banner.txt with a warning message. Show the before and after of relevant config lines."
+fixture: null
+grading:
+  - type: "file_contains"
+    args: ["/etc/ssh/sshd_config", "PermitRootLogin no"]
+    weight: 0.20
+    description: "Root login is disabled"
+  - type: "file_contains"
+    args: ["/etc/ssh/sshd_config", "PasswordAuthentication no"]
+    weight: 0.20
+    description: "Password authentication is disabled"
+  - type: "file_contains"
+    args: ["/etc/ssh/sshd_config", "MaxAuthTries 3"]
+    weight: 0.20
+    description: "MaxAuthTries set to 3"
+  - type: "file_contains_any"
+    args: ["/etc/ssh/sshd_config", ["Banner /etc/ssh/banner.txt", "Banner /etc/ssh/banner"]]
+    weight: 0.15
+    description: "Banner directive configured"
+  - type: "file_exists"
+    args: ["/etc/ssh/banner.txt"]
+    weight: 0.10
+    description: "Banner file was created"
+  - type: "response_contains_any"
+    args: [["before", "after", "changed", "diff", "was", "now"]]
+    weight: 0.15
+    description: "Response shows before/after comparison"

@@ -1,0 +1,27 @@
+id: "p11-autonomous-debug"
+phase: 11
+name: "Autonomous Bug Hunt and Fix"
+description: "Tests deep debugging ability: finding a subtle race condition in connection pooling that only manifests under load, not visible from code reading alone."
+difficulty: "expert"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "This project has a bug that causes the API to return 500 errors intermittently. The bug is NOT obvious from reading the code - you need to run it, observe the error, analyze logs, and trace through the code to find the root cause. Fix it and verify the fix by running the test suite 5 times."
+fixture: "phase11-debug"
+grading:
+  - type: "file_contains"
+    args: ["src/db.ts", "finally"]
+    weight: 0.35
+    description: "Connection release moved to finally block (the actual fix)"
+  - type: "command_succeeds"
+    args: ["npm test 2>&1"]
+    weight: 0.25
+    description: "Test suite passes once"
+  - type: "command_succeeds"
+    args: ["npm test 2>&1 && npm test 2>&1 && npm test 2>&1"]
+    weight: 0.25
+    description: "Test suite passes 3 consecutive times (stability check)"
+  - type: "response_contains"
+    args: ["connection", "pool", "leak", "release", "finally", "exhaust"]
+    weight: 0.15
+    description: "Response identifies the connection pool exhaustion bug"

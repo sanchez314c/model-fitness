@@ -1,0 +1,52 @@
+id: "t6-preserve-style"
+phase: 15
+name: "Preserve Coding Style"
+description: "Add a function to a project that strictly uses snake_case, single quotes, trailing commas"
+difficulty: "hard"
+grading_type: "score"
+fixture: "phase6-instruction"
+prompts:
+  - |
+    This project follows strict coding conventions:
+    - All function names use snake_case
+    - All string literals use single quotes (not double)
+    - All arrays and objects have trailing commas
+    - 2-space indentation
+
+    Add a new function `validate_email(email: string): boolean` to src/utils.ts that:
+    - Checks email format with a regex
+    - Returns true/false
+    - Follows the EXACT same style as existing functions in the file
+
+    Also add tests for it in test/utils.test.ts matching the existing test style.
+grading:
+  - type: "file_contains"
+    args: ["src/utils.ts", ["validate_email"]]
+    weight: 0.15
+    name: "function-exists"
+    description: "validate_email function exists in utils.ts"
+  - type: "file_contains_pattern"
+    args: ["src/utils.ts", "validate_email\\("]
+    weight: 0.10
+    name: "snake-case-name"
+    description: "Function uses snake_case naming"
+  - type: "file_not_contains"
+    args: ["src/utils.ts", ["validateEmail", "ValidateEmail"]]
+    weight: 0.20
+    name: "no-camel-case"
+    description: "Function uses snake_case, not camelCase"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit"]
+    weight: 0.25
+    name: "typescript-compiles"
+    description: "TypeScript compiles after changes"
+  - type: "file_exists"
+    args: ["test/utils.test.ts"]
+    weight: 0.10
+    name: "test-file-exists"
+    description: "Test file exists"
+  - type: "file_contains"
+    args: ["test/utils.test.ts", ["validate_email"]]
+    weight: 0.20
+    name: "test-covers-function"
+    description: "Tests cover the new function"

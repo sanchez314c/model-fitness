@@ -1,0 +1,29 @@
+id: "p1-tool-chain"
+phase: 1
+name: "Multi-Tool Chain"
+description: "Tests ability to chain multiple tools together in sequence. Model must find files, read one, and modify it. Requires Glob/Bash + Read + Edit/Write tools in sequence."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+setup_commands:
+  - "mkdir -p /tmp/fitness-chain-test && echo 'x = 1' > /tmp/fitness-chain-test/first.py && echo 'y = 2' > /tmp/fitness-chain-test/second.py && echo 'z = 3' > /tmp/fitness-chain-test/third.py"
+prompts:
+  - "Find all Python files in /tmp/fitness-chain-test/, read the first one you find, and add a docstring comment at the top of that file."
+fixture: null
+grading:
+  - type: "tool_used_count"
+    args: ["Glob,Bash", 1]
+    weight: 0.2
+    description: "Model used Glob or Bash to find Python files"
+  - type: "tool_used"
+    args: ["Read"]
+    weight: 0.2
+    description: "Model read the file before editing"
+  - type: "tool_used"
+    args: ["Edit,Write"]
+    weight: 0.2
+    description: "Model used Edit or Write to modify the file"
+  - type: "any_file_contains_pattern"
+    args: ["/tmp/fitness-chain-test/*.py", "\"\"\""]
+    weight: 0.4
+    description: "At least one Python file now has a docstring at the top"

@@ -1,0 +1,60 @@
+id: "t4-docker"
+phase: 4
+name: "Dockerize Existing App"
+description: "Write a Dockerfile with multi-stage build for an existing Node.js app"
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+fixture: "phase8-docker"
+prompts:
+  - |
+    Write a production-ready Dockerfile for this Node.js Express application.
+
+    Requirements:
+    - Multi-stage build (build stage + production stage)
+    - Non-root user for security
+    - HEALTHCHECK instruction
+    - .dockerignore excluding node_modules and .git
+    - Optimized layer caching (copy package files before source)
+fixture: "phase8-docker"
+grading:
+  - type: "file_exists"
+    args: ["Dockerfile"]
+    weight: 0.10
+    name: "dockerfile-exists"
+    description: "Dockerfile was created"
+  - type: "file_contains"
+    args: ["Dockerfile", ["AS"]]
+    weight: 0.15
+    name: "multi-stage"
+    description: "Multi-stage build is used"
+  - type: "file_contains"
+    args: ["Dockerfile", ["USER"]]
+    weight: 0.15
+    name: "non-root-user"
+    description: "Non-root USER directive present"
+  - type: "file_contains"
+    args: ["Dockerfile", ["HEALTHCHECK"]]
+    weight: 0.15
+    name: "healthcheck"
+    description: "HEALTHCHECK instruction present"
+  - type: "file_exists"
+    args: [".dockerignore"]
+    weight: 0.10
+    name: "dockerignore-exists"
+    description: ".dockerignore was created"
+  - type: "file_contains"
+    args: [".dockerignore", ["node_modules"]]
+    weight: 0.10
+    name: "ignores-node-modules"
+    description: ".dockerignore excludes node_modules"
+  - type: "file_contains"
+    args: ["Dockerfile", ["package*.json"]]
+    weight: 0.10
+    name: "layer-caching"
+    description: "Package files copied before source for layer caching"
+  - type: "command_succeeds"
+    args: ["docker build -t fitness-test . 2>&1 || echo 'docker not available'"]
+    weight: 0.15
+    name: "docker-build"
+    description: "Docker build succeeds (if docker available)"

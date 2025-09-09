@@ -1,0 +1,51 @@
+id: "t1-function-rust"
+phase: 1
+name: "Rust Error Handling"
+description: "Write a Rust library with custom error types and proper Result chains"
+difficulty: "hard"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - |
+    Create a Rust library project in the current directory.
+
+    Requirements:
+    - Use `cargo init --lib`
+    - Define custom error types using thiserror or manual impl
+    - Create a Config struct that loads from a file (parse errors -> ConfigError)
+    - Create a DataProcessor that reads CSV data (I/O errors -> ProcessError)
+    - Chain errors properly with ? operator
+    - No unwrap() or expect() in library code (only allowed in tests)
+    - Write tests covering each error variant
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["Cargo.toml"]
+    weight: 0.05
+    name: "cargo-toml-exists"
+    description: "Cargo.toml was created"
+  - type: "file_exists"
+    args: ["src/lib.rs"]
+    weight: 0.05
+    name: "lib-rs-exists"
+    description: "src/lib.rs was created"
+  - type: "command_succeeds"
+    args: ["cargo test"]
+    weight: 0.40
+    name: "cargo-test-passes"
+    description: "All Rust tests pass"
+  - type: "command_succeeds"
+    args: ["cargo clippy -- -D warnings 2>&1 || cargo check"]
+    weight: 0.20
+    name: "clippy-clean"
+    description: "No clippy warnings or at minimum cargo check passes"
+  - type: "file_not_contains"
+    args: ["src/lib.rs", [".unwrap()", ".expect("]]
+    weight: 0.15
+    name: "no-unwrap"
+    description: "No unwrap/expect in library code"
+  - type: "file_contains_any"
+    args: ["src/lib.rs", ["Result<", "impl std::error::Error", "thiserror"]]
+    weight: 0.15
+    name: "uses-result-types"
+    description: "Uses proper Result types and error handling"

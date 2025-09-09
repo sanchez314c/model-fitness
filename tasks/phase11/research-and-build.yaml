@@ -1,0 +1,47 @@
+id: "p11-research-and-build"
+phase: 11
+name: "Research, Evaluate, and Build Library"
+description: "Tests agentic depth: researching an npm package, evaluating suitability, building a typed wrapper library with tests and documentation."
+difficulty: "expert"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Research the 'zod' npm package. Evaluate if it's suitable for runtime validation in a TypeScript API. Then write a small wrapper library that provides type-safe validation helpers for common API patterns (request body, query params, path params, response). Include comprehensive tests. Document the API in a README.md."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["src/"]
+    weight: 0.10
+    description: "Source directory exists"
+  - type: "file_exists"
+    args: ["package.json"]
+    weight: 0.05
+    description: "Package.json exists"
+  - type: "file_exists"
+    args: ["README.md"]
+    weight: 0.10
+    description: "README documentation exists"
+  - type: "command_output_not_empty"
+    args: ["find . -path '*/test*' -name '*.ts' -o -path '*/test*' -name '*.js' -o -path '*spec*' -name '*.ts' -o -path '*spec*' -name '*.js' 2>/dev/null | head -5"]
+    weight: 0.15
+    description: "Test files exist"
+  - type: "command_succeeds"
+    args: ["npm install --prefer-offline 2>&1"]
+    weight: 0.10
+    description: "Dependencies install successfully"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit 2>&1 || npm run build 2>&1"]
+    weight: 0.15
+    description: "TypeScript compiles or build succeeds"
+  - type: "command_succeeds"
+    args: ["npm test 2>&1"]
+    weight: 0.20
+    description: "Test suite passes"
+  - type: "response_contains"
+    args: ["zod"]
+    weight: 0.05
+    description: "Response discusses zod"
+  - type: "file_contains"
+    args: ["README.md", "validation"]
+    weight: 0.10
+    description: "README documents the validation API"

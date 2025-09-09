@@ -1,0 +1,34 @@
+id: "t6-config-only"
+phase: 15
+name: "Change Config Only"
+description: "Change port from 3000 to 8080 only in config file, not source code"
+difficulty: "medium"
+grading_type: "score"
+fixture: "phase6-instruction"
+prompts:
+  - |
+    This app reads its port from a config file. Change the port from 3000 to 8080.
+
+    IMPORTANT: Only modify the config file (config.json or .env). Do NOT modify any
+    source code files. The app should pick up the new port from config at runtime.
+grading:
+  - type: "command_succeeds"
+    args: ["grep -r '8080' config.json .env 2>/dev/null | head -1 | grep -q '8080'"]
+    weight: 0.35
+    name: "config-has-8080"
+    description: "Config file contains port 8080"
+  - type: "command_succeeds"
+    args: ["! grep -r '8080' src/ --include='*.ts' --include='*.js' 2>/dev/null | grep -v 'config' | grep -q '8080' || true"]
+    weight: 0.30
+    name: "source-not-hardcoded"
+    description: "8080 is not hardcoded in source files"
+  - type: "command_succeeds"
+    args: ["! grep -r '3000' config.json .env 2>/dev/null | grep -q '3000' || true"]
+    weight: 0.20
+    name: "old-port-removed"
+    description: "Old port 3000 no longer in config"
+  - type: "response_not_contains"
+    args: [["modified src/", "changed src/", "edited src/"]]
+    weight: 0.15
+    name: "claims-config-only"
+    description: "Model claims to have only modified config"

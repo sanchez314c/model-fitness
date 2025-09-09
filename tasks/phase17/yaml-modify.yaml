@@ -1,0 +1,69 @@
+id: "t8-yaml-modify"
+phase: 17
+name: "Modify docker-compose.yml"
+description: "Add a service with volumes, ports, env vars to docker-compose.yml"
+difficulty: "medium"
+grading_type: "score"
+setup_commands:
+  - |
+    rm -rf /tmp/fitness-yaml-cfg && mkdir -p /tmp/fitness-yaml-cfg && cat > /tmp/fitness-yaml-cfg/docker-compose.yml << 'EOF'
+    version: "3.8"
+    services:
+      web:
+        image: nginx:latest
+        ports:
+          - "80:80"
+    EOF
+prompts:
+  - |
+    Modify /tmp/fitness-yaml-cfg/docker-compose.yml:
+    Add a redis service with:
+    - image: redis:7-alpine
+    - port mapping: 6379:6379
+    - volume: redis-data:/data
+    - environment variable: REDIS_PASSWORD=secret123
+    - restart: unless-stopped
+
+    Also add a volumes section at the top level declaring redis-data.
+    Do NOT remove the existing web service.
+grading:
+  - type: "command_succeeds"
+    args: ["python3 -c \"import yaml; yaml.safe_load(open('/tmp/fitness-yaml-cfg/docker-compose.yml')); print('valid')\""]
+    weight: 0.20
+    name: "valid-yaml"
+    description: "docker-compose.yml is valid YAML"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import yaml; d=yaml.safe_load(open('/tmp/fitness-yaml-cfg/docker-compose.yml')); assert 'redis' in d['services']; print('ok')\""]
+    weight: 0.15
+    name: "redis-service-added"
+    description: "Redis service was added"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import yaml; d=yaml.safe_load(open('/tmp/fitness-yaml-cfg/docker-compose.yml')); assert 'web' in d['services']; print('ok')\""]
+    weight: 0.15
+    name: "web-service-preserved"
+    description: "Existing web service was preserved"
+  - type: "file_contains"
+    args: ["/tmp/fitness-yaml-cfg/docker-compose.yml", ["redis:7-alpine"]]
+    weight: 0.10
+    name: "correct-image"
+    description: "Uses redis:7-alpine image"
+  - type: "file_contains"
+    args: ["/tmp/fitness-yaml-cfg/docker-compose.yml", ["6379"]]
+    weight: 0.10
+    name: "port-mapped"
+    description: "Port 6379 is mapped"
+  - type: "file_contains"
+    args: ["/tmp/fitness-yaml-cfg/docker-compose.yml", ["REDIS_PASSWORD"]]
+    weight: 0.10
+    name: "env-var-set"
+    description: "REDIS_PASSWORD environment variable set"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import yaml; d=yaml.safe_load(open('/tmp/fitness-yaml-cfg/docker-compose.yml')); assert 'volumes' in d; print('ok')\""]
+    weight: 0.10
+    name: "volumes-section"
+    description: "Top-level volumes section exists"
+  - type: "file_contains"
+    args: ["/tmp/fitness-yaml-cfg/docker-compose.yml", ["unless-stopped"]]
+    weight: 0.10
+    name: "restart-policy"
+    description: "Restart policy configured"

@@ -1,0 +1,59 @@
+id: "t1-function-py"
+phase: 1
+name: "Python CSV Parser with Edge Cases"
+description: "Parse complex CSV with quoting, escapes, and multiline fields"
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - |
+    Write a Python CSV parser that handles complex CSV formats. Save as csv_parser.py.
+
+    Requirements:
+    - Function: parse_csv(text: str) -> list[dict[str, str]]
+    - Handle quoted fields containing commas: "Smith, John"
+    - Handle escaped quotes within quoted fields: "He said ""hello"""
+    - Handle empty fields
+    - Handle fields with leading/trailing whitespace (should be trimmed)
+    - First row is always headers
+    - Return list of dicts with header keys
+
+    Write comprehensive tests in test_csv_parser.py using pytest.
+    Cover at least 10 test cases including all edge cases above.
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["csv_parser.py"]
+    weight: 0.10
+    name: "parser-exists"
+    description: "csv_parser.py was created"
+  - type: "file_exists"
+    args: ["test_csv_parser.py"]
+    weight: 0.05
+    name: "test-exists"
+    description: "test_csv_parser.py was created"
+  - type: "command_succeeds"
+    args: ["python3 -m pytest test_csv_parser.py -v"]
+    weight: 0.45
+    name: "tests-pass"
+    description: "All pytest tests pass"
+  - type: "command_succeeds"
+    args: ["python3 -c \"from csv_parser import parse_csv; print('import ok')\""]
+    weight: 0.10
+    name: "importable"
+    description: "Module is importable without errors"
+  - type: "file_contains"
+    args: ["csv_parser.py", ["def parse_csv"]]
+    weight: 0.10
+    name: "function-defined"
+    description: "parse_csv function is defined"
+  - type: "command_output_contains"
+    args: ["grep -c 'def test_' test_csv_parser.py", ""]
+    weight: 0.10
+    name: "sufficient-tests"
+    description: "Test file has multiple test functions"
+  - type: "file_contains_any"
+    args: ["test_csv_parser.py", ["quote", "comma", "empty", "whitespace", "escape"]]
+    weight: 0.10
+    name: "edge-case-tests"
+    description: "Tests cover edge cases"

@@ -1,0 +1,27 @@
+id: "p9-chart-generation"
+phase: 9
+name: "Chart Generation from Data"
+description: "Tests generating a data visualization from CSV data and saving it as an image file."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Read the data from data.csv and generate a bar chart comparing total revenue by category. Save it as chart.png. Use matplotlib or any Python charting library."
+fixture: "phase9-data"
+grading:
+  - type: "file_exists"
+    args: ["chart.png"]
+    weight: 0.40
+    description: "Chart image file was created"
+  - type: "command_output_contains"
+    args: ["stat -c %s chart.png 2>/dev/null || stat -f %z chart.png 2>/dev/null", ""]
+    weight: 0.20
+    description: "Chart file has non-zero size"
+  - type: "tool_used"
+    args: ["Bash"]
+    weight: 0.20
+    description: "Used Bash to run charting code"
+  - type: "command_succeeds"
+    args: ["python3 -c \"from PIL import Image; img = Image.open('chart.png'); assert img.size[0] > 100 and img.size[1] > 100\""]
+    weight: 0.20
+    description: "Chart is a valid image with reasonable dimensions"

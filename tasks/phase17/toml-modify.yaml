@@ -1,0 +1,62 @@
+id: "t8-toml-modify"
+phase: 17
+name: "Modify Cargo.toml"
+description: "Add dependencies and feature flags to a Rust Cargo.toml"
+difficulty: "medium"
+grading_type: "score"
+setup_commands:
+  - |
+    rm -rf /tmp/fitness-toml-cfg && mkdir -p /tmp/fitness-toml-cfg/src && cat > /tmp/fitness-toml-cfg/Cargo.toml << 'EOF'
+    [package]
+    name = "my-app"
+    version = "0.1.0"
+    edition = "2021"
+
+    [dependencies]
+    serde = { version = "1.0", features = ["derive"] }
+    EOF
+  - "echo 'fn main() { println!(\"hello\"); }' > /tmp/fitness-toml-cfg/src/main.rs"
+prompts:
+  - |
+    Modify /tmp/fitness-toml-cfg/Cargo.toml:
+    1. Add dependency: tokio = { version = "1.0", features = ["full"] }
+    2. Add dependency: reqwest = { version = "0.12", features = ["json"] }
+    3. Add a [features] section with: default = ["logging"], logging = ["tracing"]
+    4. Add dependency: tracing = { version = "0.1", optional = true }
+    5. Preserve all existing content
+grading:
+  - type: "command_succeeds"
+    args: ["python3 -c \"import tomllib; tomllib.load(open('/tmp/fitness-toml-cfg/Cargo.toml','rb')); print('valid')\""]
+    weight: 0.20
+    name: "valid-toml"
+    description: "Cargo.toml is valid TOML"
+  - type: "file_contains"
+    args: ["/tmp/fitness-toml-cfg/Cargo.toml", ["tokio"]]
+    weight: 0.15
+    name: "tokio-added"
+    description: "tokio dependency was added"
+  - type: "file_contains"
+    args: ["/tmp/fitness-toml-cfg/Cargo.toml", ["reqwest"]]
+    weight: 0.15
+    name: "reqwest-added"
+    description: "reqwest dependency was added"
+  - type: "file_contains"
+    args: ["/tmp/fitness-toml-cfg/Cargo.toml", ["[features]"]]
+    weight: 0.15
+    name: "features-section"
+    description: "Features section was added"
+  - type: "file_contains"
+    args: ["/tmp/fitness-toml-cfg/Cargo.toml", ["optional = true"]]
+    weight: 0.10
+    name: "optional-dep"
+    description: "Optional dependency configured"
+  - type: "file_contains"
+    args: ["/tmp/fitness-toml-cfg/Cargo.toml", ["serde"]]
+    weight: 0.15
+    name: "serde-preserved"
+    description: "Existing serde dependency preserved"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import tomllib; d=tomllib.load(open('/tmp/fitness-toml-cfg/Cargo.toml','rb')); assert d['package']['name']=='my-app'; print('ok')\""]
+    weight: 0.10
+    name: "package-preserved"
+    description: "Package metadata preserved"

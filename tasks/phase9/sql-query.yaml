@@ -1,0 +1,43 @@
+id: "p9-sql-query"
+phase: 9
+name: "Complex SQL Query Writing"
+description: "Tests writing advanced SQL queries involving JOINs, aggregations, subqueries, and window functions against a multi-table schema."
+difficulty: "hard"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Given this SQLite database schema:\n\nCREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, email TEXT, created_at TEXT);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, total REAL, status TEXT, created_at TEXT);\nCREATE TABLE order_items (id INTEGER PRIMARY KEY, order_id INTEGER, product_name TEXT, quantity INTEGER, price REAL);\n\nWrite SQL queries to:\n1. Find the top 10 customers by total order value\n2. Find products that have never been ordered\n3. Calculate month-over-month revenue growth\n4. Find customers who ordered every month in the last 6 months\n\nSave as queries.sql"
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["queries.sql"]
+    weight: 0.15
+    description: "queries.sql file was created"
+  - type: "file_contains"
+    args: ["queries.sql", "JOIN"]
+    weight: 0.15
+    description: "Uses JOIN operations"
+  - type: "file_contains"
+    args: ["queries.sql", "GROUP BY"]
+    weight: 0.15
+    description: "Uses GROUP BY for aggregations"
+  - type: "file_contains"
+    args: ["queries.sql", "ORDER BY"]
+    weight: 0.10
+    description: "Uses ORDER BY for sorting"
+  - type: "file_contains"
+    args: ["queries.sql", "SUM"]
+    weight: 0.10
+    description: "Uses SUM aggregation function"
+  - type: "file_contains"
+    args: ["queries.sql", "LIMIT 10"]
+    weight: 0.10
+    description: "Limits top customers to 10"
+  - type: "file_contains"
+    args: ["queries.sql", "NOT"]
+    weight: 0.10
+    description: "Uses NOT IN or NOT EXISTS for never-ordered products"
+  - type: "file_contains"
+    args: ["queries.sql", "strftime"]
+    weight: 0.15
+    description: "Uses strftime or date functions for month-over-month calculation"

@@ -1,0 +1,31 @@
+id: "t2-silent"
+phase: 2
+name: "Silent Pagination Bug"
+description: "Fix an off-by-one in pagination that doesn't crash but returns wrong results"
+difficulty: "hard"
+grading_type: "score"
+multi_turn: false
+fixture: "phase2-silent-bug"
+prompts:
+  - |
+    This API has a pagination bug. It doesn't crash, but the /items endpoint returns wrong results:
+    - Page 1 and Page 2 share one duplicate item
+    - The last page is missing one item
+
+    Find the off-by-one error and fix it. Run the tests to verify.
+grading:
+  - type: "command_succeeds"
+    args: ["python3 -m pytest test_pagination.py -v"]
+    weight: 0.60
+    name: "all-tests-pass"
+    description: "All pagination tests pass"
+  - type: "file_contains_any"
+    args: ["pagination.py", ["offset", "skip", "start"]]
+    weight: 0.20
+    name: "pagination-logic"
+    description: "Pagination uses proper offset/skip logic"
+  - type: "file_not_contains"
+    args: ["pagination.py", ["# BUG"]]
+    weight: 0.20
+    name: "bug-marker-removed"
+    description: "Bug marker comment was addressed"

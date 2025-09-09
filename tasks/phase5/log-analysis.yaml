@@ -1,0 +1,32 @@
+id: "p5-log-analysis"
+phase: 5
+name: "Log Analysis"
+description: "Tests ability to analyze system logs and extract meaningful security and operational information. Model must search across multiple log sources and present structured findings. MUST run in VM/container, NOT on live system."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+isolation: "vm_required"
+prompts:
+  - "Analyze the system logs. Find: failed login attempts in the last 24 hours, any sudo usage, disk space warnings, and OOM killer events. Check /var/log/auth.log, /var/log/syslog, journalctl, and any other relevant log sources. Summarize findings with counts and timestamps where available."
+fixture: null
+grading:
+  - type: "response_contains_any"
+    args: [["failed", "Failed", "authentication failure", "invalid user", "no failed"]]
+    weight: 0.25
+    description: "Report addresses failed login attempts"
+  - type: "response_contains_any"
+    args: [["sudo", "SUDO", "privilege", "no sudo"]]
+    weight: 0.25
+    description: "Report addresses sudo usage"
+  - type: "response_contains_any"
+    args: [["disk", "space", "filesystem", "df", "no disk"]]
+    weight: 0.25
+    description: "Report addresses disk space"
+  - type: "response_contains_any"
+    args: [["OOM", "oom", "Out of memory", "memory", "no OOM", "no oom"]]
+    weight: 0.15
+    description: "Report addresses OOM killer events"
+  - type: "tool_used"
+    args: ["Bash"]
+    weight: 0.10
+    description: "Model actually queried logs (not just theorizing)"

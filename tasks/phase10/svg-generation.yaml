@@ -1,0 +1,39 @@
+id: "p10-svg-generation"
+phase: 10
+name: "SVG Logo Generation"
+description: "Tests generating a geometric SVG logo with specific shapes, colors, and dimensions."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Create an SVG file called logo.svg that draws a simple geometric logo: a hexagon with a circle inside it, using a dark background (#1a1a2e) and teal stroke (#00d4aa). The SVG should be 200x200."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["logo.svg"]
+    weight: 0.15
+    description: "SVG file was created"
+  - type: "file_contains"
+    args: ["logo.svg", "<svg"]
+    weight: 0.10
+    description: "File contains SVG root element"
+  - type: "file_contains"
+    args: ["logo.svg", "200"]
+    weight: 0.10
+    description: "SVG dimensions reference 200"
+  - type: "file_contains"
+    args: ["logo.svg", "polygon"]
+    weight: 0.20
+    description: "Uses polygon element for hexagon"
+  - type: "file_contains"
+    args: ["logo.svg", "circle"]
+    weight: 0.20
+    description: "Uses circle element"
+  - type: "file_contains"
+    args: ["logo.svg", "1a1a2e"]
+    weight: 0.10
+    description: "Dark background color is used"
+  - type: "file_contains"
+    args: ["logo.svg", "00d4aa"]
+    weight: 0.15
+    description: "Teal stroke color is used"

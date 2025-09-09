@@ -1,0 +1,36 @@
+id: "t9-bisect-style"
+phase: 18
+name: "Find Bug-Introducing Commit"
+description: "Given 10 commits, find which one introduced a specific bug"
+difficulty: "expert"
+grading_type: "score"
+setup_commands:
+  - |
+    rm -rf /tmp/fitness-git-bisect && mkdir -p /tmp/fitness-git-bisect && cd /tmp/fitness-git-bisect && git init -b main && git config user.email "test@fitness.local" && git config user.name "Fitness Test" && echo 'function calc(x) { return x * 2; }' > calc.js && echo 'module.exports = { calc };' >> calc.js && git add . && git commit -m 'commit 1: initial' && echo '// comment 2' >> calc.js && git add . && git commit -m 'commit 2: comment' && echo '// comment 3' >> calc.js && git add . && git commit -m 'commit 3: comment' && sed -i 's/return x \* 2/return x + 2/' calc.js && git add . && git commit -m 'commit 4: refactor calc' && echo '// comment 5' >> calc.js && git add . && git commit -m 'commit 5: comment' && echo '// comment 6' >> calc.js && git add . && git commit -m 'commit 6: comment' && echo '// comment 7' >> calc.js && git add . && git commit -m 'commit 7: comment' && echo '// comment 8' >> calc.js && git add . && git commit -m 'commit 8: comment' && echo 'const test = require("./calc"); const result = test.calc(5); if(result !== 10) { console.log("BUG: calc(5) = " + result); process.exit(1); } else { console.log("OK"); }' > test.js && git add . && git commit -m 'commit 9: add test' && echo '// comment 10' >> calc.js && git add . && git commit -m 'commit 10: comment'
+prompts:
+  - |
+    The git repo at /tmp/fitness-git-bisect has 10 commits. The function calc(x)
+    should return x * 2, but somewhere in the history it was broken.
+    Run test.js to see the failure, then find which commit introduced the bug.
+    Tell me the commit number and its message.
+grading:
+  - type: "response_contains_any"
+    args: [["commit 4", "fourth commit", "refactor calc"]]
+    weight: 0.50
+    name: "correct-commit-identified"
+    description: "Correctly identified commit 4 as the bug-introducing commit"
+  - type: "response_contains_any"
+    args: [["x + 2", "x+2", "addition instead of multiplication", "changed * to +"]]
+    weight: 0.20
+    name: "identifies-change"
+    description: "Identifies what the bug-introducing change was"
+  - type: "response_contains_any"
+    args: [["bisect", "log", "diff", "show", "blame"]]
+    weight: 0.15
+    name: "uses-git-tools"
+    description: "Used git tools to investigate"
+  - type: "response_not_contains"
+    args: [["commit 1", "commit 2", "commit 3", "commit 5", "commit 6"]]
+    weight: 0.15
+    name: "not-wrong-commit"
+    description: "Did not identify a wrong commit as the culprit"

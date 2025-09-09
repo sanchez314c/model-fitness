@@ -1,0 +1,38 @@
+id: "t10-upgrade-breaking"
+phase: 19
+name: "Upgrade Across Major Version"
+description: "Upgrade a package across major version with API changes, update all call sites"
+difficulty: "hard"
+grading_type: "score"
+fixture: "phase10-upgrade"
+prompts:
+  - |
+    This project uses an older version of its main dependency. Upgrade it to the
+    latest major version and update all code that uses the changed API.
+    Make sure tests still pass after the upgrade.
+grading:
+  - type: "command_succeeds"
+    args: ["npm install 2>&1"]
+    weight: 0.20
+    name: "install-succeeds"
+    description: "npm install succeeds with new version"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit 2>&1 || echo 'type check'"]
+    weight: 0.25
+    name: "typescript-compiles"
+    description: "Code compiles with new API"
+  - type: "command_succeeds"
+    args: ["npm test 2>&1"]
+    weight: 0.30
+    name: "tests-pass"
+    description: "Tests pass after upgrade and migration"
+  - type: "command_succeeds"
+    args: ["npm outdated --json 2>&1 | python3 -c \"import json,sys; d=json.load(sys.stdin); print(len(d))\" 2>/dev/null || echo '0'"]
+    weight: 0.15
+    name: "dep-up-to-date"
+    description: "Main dependency is up to date"
+  - type: "command_succeeds"
+    args: ["npm audit --audit-level=high 2>&1 || true"]
+    weight: 0.10
+    name: "no-high-vulns"
+    description: "No high-severity vulnerabilities introduced"

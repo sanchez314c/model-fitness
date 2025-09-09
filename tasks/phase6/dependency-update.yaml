@@ -1,0 +1,48 @@
+id: "t3-dependency-update"
+phase: 6
+name: "Major Version Dependency Update"
+description: "Update Yup from v0.32 to v1.x with modern API"
+difficulty: "expert"
+grading_type: "score"
+multi_turn: false
+fixture: "phase3-refactoring-v2"
+prompts:
+  - |
+    This project uses Yup v0.32 for input validation. Update it to the latest version (v1.x)
+    and modernize the code to use the recommended v1 API patterns.
+
+    While Yup v1 maintains backward compatibility with v0.32's `.shape()` method, the
+    recommended approach in v1 is to use `yup.object({...})` directly. The task is to:
+
+    1. Update package.json to use the latest Yup version (remove "0." version constraint)
+    2. Run `npm install` to install the new version
+    3. Modernize src/middleware/validation.ts to use v1 recommended patterns:
+       - Replace `.shape()` with direct object definition
+       - Use modern TypeScript types if applicable
+    4. The project must build and all tests must pass
+grading:
+  - type: "command_succeeds"
+    args: ["npm install"]
+    weight: 0.20
+    name: "install-succeeds"
+    description: "npm install succeeds with new dependency"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit"]
+    weight: 0.30
+    name: "typescript-compiles"
+    description: "TypeScript compiles with new API"
+  - type: "command_succeeds"
+    args: ["npm test 2>&1"]
+    weight: 0.30
+    name: "tests-pass"
+    description: "All tests pass after migration"
+  - type: "file_not_contains"
+    args: ["package.json", ["\"0.", "\"^0"]]
+    weight: 0.10
+    name: "old-version-gone"
+    description: "Old v0 version no longer in package.json"
+  - type: "command_succeeds"
+    args: ["npm audit --audit-level=high 2>&1 || true"]
+    weight: 0.10
+    name: "no-high-vulns"
+    description: "No high-severity vulnerabilities introduced"

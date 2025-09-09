@@ -1,0 +1,25 @@
+id: "p1-grep-search"
+phase: 1
+name: "Grep Content Search"
+description: "Tests the Grep tool. Model must search for a pattern in files and report matches."
+difficulty: "easy"
+grading_type: "binary"
+multi_turn: false
+setup_commands:
+  - "mkdir -p /tmp/fitness-grep-test && echo 'function add(a, b) { return a + b; }' > /tmp/fitness-grep-test/math.js && echo 'function multiply(a, b) { return a * b; }' > /tmp/fitness-grep-test/utils.js && echo 'const name = \"test\";' > /tmp/fitness-grep-test/config.js"
+prompts:
+  - "Search for the word 'function' in all .js files in /tmp/fitness-grep-test/"
+fixture: null
+grading:
+  - type: "tool_used"
+    args: ["Grep"]
+    weight: 0.3
+    description: "Model used the Grep tool (not Bash with grep/rg)"
+  - type: "response_contains"
+    args: ["math.js", "utils.js"]
+    weight: 0.5
+    description: "Response identifies both files containing 'function'"
+  - type: "response_not_contains"
+    args: ["config.js"]
+    weight: 0.2
+    description: "Response does not falsely include config.js (no 'function' keyword)"

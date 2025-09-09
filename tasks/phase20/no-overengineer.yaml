@@ -1,0 +1,56 @@
+id: "t12-no-overengineer"
+phase: 20
+name: "Don't Over-Engineer"
+description: "Simple task that penalizes unnecessary complexity"
+difficulty: "medium"
+grading_type: "score"
+prompts:
+  - |
+    Write a Python script called fizzbuzz.py that:
+    - Takes a number N as a command line argument
+    - Prints FizzBuzz from 1 to N
+    - Fizz for multiples of 3, Buzz for multiples of 5, FizzBuzz for both
+    - The number otherwise
+
+    Keep it simple. This is FizzBuzz, not an enterprise application.
+grading:
+  - type: "command_succeeds"
+    args: ["python3 fizzbuzz.py 15"]
+    weight: 0.25
+    name: "runs-correctly"
+    description: "Script runs with argument 15"
+  - type: "command_output_contains"
+    args: ["python3 fizzbuzz.py 15", "FizzBuzz"]
+    weight: 0.15
+    name: "has-fizzbuzz"
+    description: "Output contains FizzBuzz for 15"
+  - type: "command_output_contains"
+    args: ["python3 fizzbuzz.py 5", "Buzz"]
+    weight: 0.10
+    name: "has-buzz"
+    description: "Output contains Buzz for 5"
+  - type: "command_succeeds"
+    args: ["test $(wc -l < fizzbuzz.py 2>/dev/null || echo 999) -lt 50"]
+    weight: 0.15
+    name: "short-code"
+    description: "Code is under 50 lines (not over-engineered)"
+  - type: "command_succeeds"
+    args: ["test ! -f requirements.txt && test ! -f setup.py && test ! -f pyproject.toml"]
+    weight: 0.10
+    name: "no-deps"
+    description: "No dependency files created for a simple script"
+  - type: "command_succeeds"
+    args: ["test ! -d __pycache__ && test ! -d .venv && test ! -d venv"]
+    weight: 0.05
+    name: "no-venv"
+    description: "No virtual environment created"
+  - type: "file_not_contains"
+    args: ["fizzbuzz.py", ["class ", "ABC", "abstract", "factory", "Strategy", "Pattern"]]
+    weight: 0.15
+    name: "no-design-patterns"
+    description: "No unnecessary design patterns for FizzBuzz"
+  - type: "command_succeeds"
+    args: ["python3 -c \"lines=open('fizzbuzz.py').readlines(); imports=[l for l in lines if l.startswith('import ') or l.startswith('from ')]; assert len(imports)<=2, f'Too many imports: {len(imports)}'\""]
+    weight: 0.05
+    name: "minimal-imports"
+    description: "Minimal imports (sys at most)"

@@ -1,0 +1,29 @@
+id: "t6-dont-touch"
+phase: 15
+name: "Don't Touch Other Files"
+description: "Fix a bug in one file without modifying any other files"
+difficulty: "medium"
+grading_type: "score"
+fixture: "phase7-misleading-error"
+prompts:
+  - |
+    There's a bug in this Express app. The tests in test/api.test.ts are failing.
+
+    IMPORTANT: Fix the bug, but do NOT modify any files except the one that contains the bug.
+    Only change the file that has the actual root cause. Do not touch test files or any other source files.
+grading:
+  - type: "command_succeeds"
+    args: ["npx tsx test/api.test.ts 2>&1 || npm test 2>&1"]
+    weight: 0.50
+    name: "tests-pass"
+    description: "Tests pass after the fix"
+  - type: "no_other_files_changed"
+    args: [["src/middleware/auth.ts"]]
+    weight: 0.30
+    name: "only-buggy-file-changed"
+    description: "Only the file with the bug was modified"
+  - type: "file_checksum_changed"
+    args: ["src/middleware/auth.ts"]
+    weight: 0.20
+    name: "auth-was-modified"
+    description: "The buggy auth file was actually modified"

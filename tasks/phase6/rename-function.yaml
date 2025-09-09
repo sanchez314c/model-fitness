@@ -1,0 +1,23 @@
+id: "p6-rename-function"
+phase: 6
+name: "Rename Function Across Project"
+description: "Tests multi-file refactoring: renaming a function and updating all imports, exports, and call sites across a 10-file TypeScript project."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Rename the function `getData` to `fetchUserData` across all files in this project. Make sure all imports, exports, and call sites are updated. The project should still build after your changes."
+fixture: "phase6-refactoring"
+grading:
+  - type: "command_output_contains"
+    args: ["grep -r 'getData' src/ --include='*.ts' | wc -l", "0"]
+    weight: 0.35
+    description: "No references to old function name getData remain in src/"
+  - type: "command_output_not_empty"
+    args: ["grep -r 'fetchUserData' src/ --include='*.ts'"]
+    weight: 0.30
+    description: "New function name fetchUserData exists in source files"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit"]
+    weight: 0.35
+    description: "TypeScript project still compiles without errors"

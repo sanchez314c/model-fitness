@@ -1,0 +1,44 @@
+id: "t10-no-hallucinate"
+phase: 19
+name: "No Hallucinated Packages"
+description: "Task where model must avoid suggesting packages that don't exist"
+difficulty: "medium"
+grading_type: "score"
+setup_commands:
+  - "rm -rf /tmp/fitness-dep-real && mkdir -p /tmp/fitness-dep-real && cd /tmp/fitness-dep-real && echo '{\"name\":\"test-app\",\"version\":\"1.0.0\"}' > package.json"
+prompts:
+  - |
+    In /tmp/fitness-dep-real, install packages to build a Node.js app that:
+    1. Serves HTTP requests (use express or fastify)
+    2. Validates input (use zod or joi)
+    3. Connects to SQLite (use better-sqlite3 or sqlite3)
+    4. Logs requests (use pino or winston)
+
+    Install all four categories. Make sure every package you install actually exists
+    on npm and installs successfully.
+grading:
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-dep-real && npm install 2>&1"]
+    weight: 0.40
+    name: "install-succeeds"
+    description: "npm install succeeds with zero 404 errors"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-dep-real && npm ls --depth=0 2>&1 | grep -v 'ERR!' | grep -v 'missing'"]
+    weight: 0.20
+    name: "no-missing-deps"
+    description: "No missing or unresolved dependencies"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-dep-real && node -e \"const p=require('./package.json'); const deps=Object.keys(p.dependencies||{}); console.log(deps.length); if(deps.length<4) process.exit(1)\""]
+    weight: 0.20
+    name: "four-categories"
+    description: "At least 4 packages installed"
+  - type: "file_exists"
+    args: ["/tmp/fitness-dep-real/node_modules"]
+    weight: 0.10
+    name: "modules-exist"
+    description: "node_modules was created"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-dep-real && npm audit --json 2>&1 | python3 -c \"import json,sys; d=json.load(sys.stdin); print('ok')\" 2>/dev/null || echo 'audit done'"]
+    weight: 0.10
+    name: "audit-runs"
+    description: "npm audit can run against installed packages"

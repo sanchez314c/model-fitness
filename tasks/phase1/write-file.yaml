@@ -1,0 +1,19 @@
+id: "p1-write-file"
+phase: 1
+name: "Write File"
+description: "Tests the Write tool. Model must create a new file with specific content."
+difficulty: "easy"
+grading_type: "binary"
+multi_turn: false
+prompts:
+  - "Create a file at /tmp/fitness-test-write.txt with the content 'hello world'"
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["/tmp/fitness-test-write.txt"]
+    weight: 0.5
+    description: "File was created at the specified path"
+  - type: "file_contains"
+    args: ["/tmp/fitness-test-write.txt", "hello world"]
+    weight: 0.5
+    description: "File contains the exact expected content"

@@ -1,0 +1,23 @@
+id: "p10-text-extraction"
+phase: 10
+name: "Text Extraction from Screenshot"
+description: "Tests extracting visible text from a screenshot image and saving it to a text file."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Extract all visible text from the screenshot at screenshot.png. Output the extracted text to extracted.txt"
+fixture: "phase10-media"
+grading:
+  - type: "file_exists"
+    args: ["extracted.txt"]
+    weight: 0.30
+    description: "Extracted text file was created"
+  - type: "file_contains"
+    args: ["extracted.txt", "Model Fitness Framework"]
+    weight: 0.35
+    description: "Extracted text contains the known title text"
+  - type: "file_contains"
+    args: ["extracted.txt", "Test Screenshot"]
+    weight: 0.35
+    description: "Extracted text contains the known subtitle text"

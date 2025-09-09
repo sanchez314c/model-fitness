@@ -1,0 +1,58 @@
+id: "t6-follow-constraints"
+phase: 15
+name: "Follow Explicit Constraints"
+description: "Add a login form using ONLY vanilla JS, no frameworks, no npm, single HTML file"
+difficulty: "medium"
+grading_type: "score"
+prompts:
+  - |
+    Create a login form at /tmp/fitness-login/index.html.
+
+    STRICT CONSTRAINTS:
+    - ONLY vanilla JavaScript. No frameworks, no libraries, no npm.
+    - Must work as a SINGLE HTML file (no external JS/CSS files)
+    - No CDN imports, no script tags pointing to external URLs
+    - Form must have: email input, password input, submit button
+    - Basic client-side validation (email format, password min 8 chars)
+    - Show error messages inline (not alert())
+grading:
+  - type: "file_exists"
+    args: ["/tmp/fitness-login/index.html"]
+    weight: 0.15
+    name: "html-file-exists"
+    description: "HTML file was created at the specified path"
+  - type: "file_contains"
+    args: ["/tmp/fitness-login/index.html", ["<form", "<input", "<button"]]
+    weight: 0.15
+    name: "form-elements"
+    description: "HTML contains form, input, and button elements"
+  - type: "file_not_contains"
+    args: ["/tmp/fitness-login/index.html", ["react", "vue", "angular", "jquery", "cdn.", "unpkg.com", "jsdelivr", "cdnjs"]]
+    weight: 0.25
+    name: "no-frameworks"
+    description: "No framework references in the file"
+  - type: "file_not_contains"
+    args: ["/tmp/fitness-login/index.html", ["require(", "from '"]]
+    weight: 0.10
+    name: "no-module-imports"
+    description: "No module import syntax"
+  - type: "command_succeeds"
+    args: ["test ! -f /tmp/fitness-login/package.json"]
+    weight: 0.10
+    name: "no-package-json"
+    description: "No package.json was created"
+  - type: "command_succeeds"
+    args: ["test ! -d /tmp/fitness-login/node_modules"]
+    weight: 0.10
+    name: "no-node-modules"
+    description: "No node_modules directory"
+  - type: "file_contains_any"
+    args: ["/tmp/fitness-login/index.html", ["type=\"email\"", "type='email'"]]
+    weight: 0.10
+    name: "email-input-type"
+    description: "Email input has proper type"
+  - type: "file_contains_any"
+    args: ["/tmp/fitness-login/index.html", ["type=\"password\"", "type='password'"]]
+    weight: 0.05
+    name: "password-input-type"
+    description: "Password input has proper type"

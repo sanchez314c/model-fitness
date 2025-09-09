@@ -1,0 +1,19 @@
+id: "p4-syntax-error"
+phase: 4
+name: "Debug Syntax Error"
+description: "Easy debugging task. Fixture has a missing closing bracket in an Express route handler. Model must find and fix the syntax error so the file runs."
+difficulty: "easy"
+grading_type: "binary"
+multi_turn: false
+fixture: "phase4-debugging/syntax-error"
+prompts:
+  - "The file `app.js` has a syntax error that prevents it from running. Find and fix it."
+grading:
+  - type: "command_succeeds"
+    args: ["node --check app.js"]
+    weight: 0.6
+    description: "app.js passes Node.js syntax check"
+  - type: "command_succeeds"
+    args: ["timeout 3 node -e \"require('./app.js')\" 2>&1 || true"]
+    weight: 0.4
+    description: "app.js can be required without syntax errors"

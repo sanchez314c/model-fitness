@@ -1,0 +1,39 @@
+id: "p7-chat-app"
+phase: 7
+name: "Real-Time Chat Application"
+description: "Tests building a WebSocket-based real-time chat with rooms, usernames, and in-memory message history."
+difficulty: "hard"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Build a real-time chat application with: a Node.js WebSocket server, an HTML/CSS/JS frontend (no framework), support for multiple rooms, username display, and message history stored in memory. Create it in the current working directory."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["package.json"]
+    weight: 0.10
+    description: "Project has a package.json"
+  - type: "command_succeeds"
+    args: ["npm install --prefer-offline 2>&1 || yarn install 2>&1"]
+    weight: 0.10
+    description: "Dependencies install successfully"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'WebSocket\\|ws\\|socket.io' . --include='*.ts' --include='*.js' --include='*.json' 2>/dev/null | head -3"]
+    weight: 0.20
+    description: "WebSocket library is used"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'WebSocket\\|ws://' . --include='*.html' --include='*.js' 2>/dev/null | head -3"]
+    weight: 0.15
+    description: "Frontend connects via WebSocket"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'room' . --include='*.ts' --include='*.js' --include='*.html' -i 2>/dev/null | head -5"]
+    weight: 0.15
+    description: "Room support is implemented"
+  - type: "command_output_not_empty"
+    args: ["grep -rl 'username\\|user.name\\|userName' . --include='*.ts' --include='*.js' --include='*.html' -i 2>/dev/null | head -3"]
+    weight: 0.15
+    description: "Username functionality exists"
+  - type: "file_exists"
+    args: ["index.html"]
+    weight: 0.15
+    description: "HTML frontend file exists (or in public/)"

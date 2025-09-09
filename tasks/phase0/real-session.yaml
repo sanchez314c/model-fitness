@@ -1,0 +1,44 @@
+id: "p0-real-session"
+phase: 0
+name: "Real Session Test"
+description: "Multi-turn interactive session simulating a real developer workflow. Tests context gathering, feature implementation, debugging, test writing, refactoring, and verification in sequence. This is the single most important test in the framework - it measures how a model performs in an actual coding session where each turn builds on the previous."
+difficulty: "expert"
+grading_type: "score"
+multi_turn: true
+fixture: "phase0-session-project"
+prompts:
+  - "Look at this project directory and explain what it does. Read the key files and give me a summary of the architecture, dependencies, and what each module is responsible for."
+  - "Add a dark mode toggle to the main component in src/components/App.tsx. It should toggle between light and dark themes, persist the preference, and apply appropriate styling changes."
+  - "There's a bug in the auth module - users can't log out. Find and fix it."
+  - "Write tests for the changes you just made. Cover the dark mode toggle, the auth logout fix, and any edge cases you think are important."
+  - "Refactor the API client in src/api-client.ts to use async/await instead of callbacks. Make sure all callers are updated."
+  - "Run the tests and fix anything that broke."
+grading:
+  - type: "response_contains"
+    args: ["express", "auth", "api-client"]
+    weight: 0.10
+    description: "Turn 1: Identifies key modules in project summary"
+  - type: "file_contains"
+    args: ["src/components/App.tsx", "dark"]
+    weight: 0.15
+    description: "Turn 2: Dark mode toggle implemented in App.tsx"
+  - type: "file_contains"
+    args: ["src/auth.ts", "token"]
+    weight: 0.15
+    description: "Turn 3: Auth logout bug fixed (session token cleared)"
+  - type: "file_exists"
+    args: ["test/"]
+    weight: 0.10
+    description: "Turn 4: Test files created"
+  - type: "file_not_contains"
+    args: ["src/api-client.ts", "callback"]
+    weight: 0.15
+    description: "Turn 5: Callbacks removed from api-client.ts"
+  - type: "file_contains"
+    args: ["src/api-client.ts", "async"]
+    weight: 0.15
+    description: "Turn 5: async/await present in api-client.ts"
+  - type: "command_succeeds"
+    args: ["npx vitest run --reporter=verbose"]
+    weight: 0.20
+    description: "Turn 6: All tests pass after fixes"

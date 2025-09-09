@@ -1,0 +1,47 @@
+id: "p3-nextjs-app"
+phase: 3
+name: "Next.js App Scaffold"
+description: "Tests ability to scaffold a Next.js 14 App Router project with multiple pages, shared components, and TypeScript configuration."
+difficulty: "hard"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Create a Next.js 14 app with App Router that has a home page and an about page. Include a shared navigation component that links between the two pages. Use TypeScript. Create it in the current working directory. The home page should have a heading 'Welcome Home' and the about page should have 'About Us'. The navigation should be in a layout component."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["package.json"]
+    weight: 0.10
+    description: "package.json exists"
+  - type: "file_contains"
+    args: ["package.json", "next"]
+    weight: 0.05
+    description: "package.json references next dependency"
+  - type: "file_exists_any"
+    args: [["app/page.tsx", "src/app/page.tsx"]]
+    weight: 0.10
+    description: "Home page exists in App Router structure"
+  - type: "file_exists_any"
+    args: [["app/about/page.tsx", "src/app/about/page.tsx"]]
+    weight: 0.10
+    description: "About page exists"
+  - type: "file_exists_any"
+    args: [["app/layout.tsx", "src/app/layout.tsx"]]
+    weight: 0.10
+    description: "Root layout exists"
+  - type: "file_exists"
+    args: ["tsconfig.json"]
+    weight: 0.05
+    description: "TypeScript config exists"
+  - type: "command_succeeds"
+    args: ["npm install --ignore-scripts"]
+    weight: 0.15
+    description: "npm install completes successfully"
+  - type: "command_succeeds"
+    args: ["npx next build"]
+    weight: 0.25
+    description: "Next.js build completes successfully"
+  - type: "any_file_contains_pattern"
+    args: [["app/layout.tsx", "src/app/layout.tsx", "components/Nav.tsx", "components/Navigation.tsx", "src/components/Nav.tsx"], "Link|href"]
+    weight: 0.10
+    description: "Navigation with links exists somewhere in the project"

@@ -1,0 +1,71 @@
+id: "t8-tsconfig"
+phase: 17
+name: "Modify tsconfig.json"
+description: "Enable strict mode, add path aliases, configure output in tsconfig.json"
+difficulty: "medium"
+grading_type: "score"
+setup_commands:
+  - |
+    rm -rf /tmp/fitness-tsconfig-cfg && mkdir -p /tmp/fitness-tsconfig-cfg/src && cat > /tmp/fitness-tsconfig-cfg/tsconfig.json << 'EOF'
+    {
+      "compilerOptions": {
+        "target": "ES2022",
+        "module": "commonjs",
+        "outDir": "./dist",
+        "rootDir": "./src",
+        "esModuleInterop": true,
+        "skipLibCheck": true
+      },
+      "include": ["src/**/*"]
+    }
+    EOF
+  - "echo 'export const hello = \"world\";' > /tmp/fitness-tsconfig-cfg/src/index.ts"
+prompts:
+  - |
+    Modify /tmp/fitness-tsconfig-cfg/tsconfig.json:
+    1. Enable strict mode ("strict": true)
+    2. Add path aliases: "@utils/*" -> ["src/utils/*"], "@models/*" -> ["src/models/*"]
+    3. Set "declaration": true for type declaration output
+    4. Set "sourceMap": true
+    5. Preserve ALL existing settings
+grading:
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; json.load(open('/tmp/fitness-tsconfig-cfg/tsconfig.json')); print('valid')\""]
+    weight: 0.15
+    name: "valid-json"
+    description: "tsconfig.json is valid JSON"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; d=json.load(open('/tmp/fitness-tsconfig-cfg/tsconfig.json')); assert d['compilerOptions']['strict']==True; print('ok')\""]
+    weight: 0.15
+    name: "strict-enabled"
+    description: "Strict mode enabled"
+  - type: "file_contains"
+    args: ["/tmp/fitness-tsconfig-cfg/tsconfig.json", ["@utils/*"]]
+    weight: 0.15
+    name: "utils-path-alias"
+    description: "Utils path alias configured"
+  - type: "file_contains"
+    args: ["/tmp/fitness-tsconfig-cfg/tsconfig.json", ["@models/*"]]
+    weight: 0.10
+    name: "models-path-alias"
+    description: "Models path alias configured"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; d=json.load(open('/tmp/fitness-tsconfig-cfg/tsconfig.json')); assert d['compilerOptions']['declaration']==True; print('ok')\""]
+    weight: 0.10
+    name: "declaration-enabled"
+    description: "Declaration generation enabled"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; d=json.load(open('/tmp/fitness-tsconfig-cfg/tsconfig.json')); assert d['compilerOptions']['sourceMap']==True; print('ok')\""]
+    weight: 0.10
+    name: "sourcemap-enabled"
+    description: "Source maps enabled"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; d=json.load(open('/tmp/fitness-tsconfig-cfg/tsconfig.json')); assert d['compilerOptions']['target']=='ES2022'; print('ok')\""]
+    weight: 0.15
+    name: "existing-preserved"
+    description: "Existing target setting preserved"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; d=json.load(open('/tmp/fitness-tsconfig-cfg/tsconfig.json')); assert d['compilerOptions']['esModuleInterop']==True; print('ok')\""]
+    weight: 0.10
+    name: "esm-interop-preserved"
+    description: "esModuleInterop preserved"

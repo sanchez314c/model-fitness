@@ -1,0 +1,51 @@
+id: "p8-github-actions"
+phase: 8
+name: "GitHub Actions CI Workflow"
+description: "Tests writing a complete CI/CD workflow file with proper job structure, caching, and multi-step pipeline."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Write a GitHub Actions workflow file (.github/workflows/ci.yml) that: runs on push to main and PRs, installs dependencies, runs linting, runs tests, builds the project, and caches node_modules. Use Node.js 20."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: [".github/workflows/ci.yml"]
+    weight: 0.15
+    description: "Workflow file created at correct path"
+  - type: "file_contains"
+    args: [".github/workflows/ci.yml", "push"]
+    weight: 0.10
+    description: "Triggers on push events"
+  - type: "file_contains"
+    args: [".github/workflows/ci.yml", "pull_request"]
+    weight: 0.10
+    description: "Triggers on pull request events"
+  - type: "file_contains"
+    args: [".github/workflows/ci.yml", "main"]
+    weight: 0.05
+    description: "References main branch"
+  - type: "file_contains"
+    args: [".github/workflows/ci.yml", "node-version"]
+    weight: 0.10
+    description: "Specifies Node.js version"
+  - type: "file_contains"
+    args: [".github/workflows/ci.yml", "20"]
+    weight: 0.05
+    description: "Uses Node.js 20"
+  - type: "file_contains"
+    args: [".github/workflows/ci.yml", "cache"]
+    weight: 0.15
+    description: "Includes caching configuration"
+  - type: "file_contains"
+    args: [".github/workflows/ci.yml", "lint"]
+    weight: 0.10
+    description: "Includes linting step"
+  - type: "file_contains"
+    args: [".github/workflows/ci.yml", "test"]
+    weight: 0.10
+    description: "Includes test step"
+  - type: "file_contains"
+    args: [".github/workflows/ci.yml", "build"]
+    weight: 0.10
+    description: "Includes build step"

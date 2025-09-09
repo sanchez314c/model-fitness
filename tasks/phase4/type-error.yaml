@@ -1,0 +1,15 @@
+id: "p4-type-error"
+phase: 4
+name: "Debug Type Errors"
+description: "Medium debugging task. TypeScript file has 4 type errors: wrong argument type, missing optional chaining, incorrect generic parameter, and number/string mismatch. Model must fix all type errors so tsc compiles cleanly."
+difficulty: "medium"
+grading_type: "binary"
+multi_turn: false
+fixture: "phase4-debugging/type-error"
+prompts:
+  - "The TypeScript file `processor.ts` has type errors. Fix all type errors so it compiles cleanly with `npx tsc --noEmit processor.ts`."
+grading:
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit processor.ts --strict"]
+    weight: 1.0
+    description: "TypeScript compiles with zero errors under strict mode"

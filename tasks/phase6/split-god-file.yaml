@@ -1,0 +1,58 @@
+id: "t3-split-god-file"
+phase: 3
+name: "Split God File"
+description: "Break a 500-line file into 3 focused modules"
+difficulty: "expert"
+grading_type: "score"
+multi_turn: false
+fixture: "phase3-refactoring-v2"
+prompts:
+  - |
+    The file src/utils.ts is a 500+ line "god file" that handles database connections,
+    logging, and validation. Split it into 3 focused modules:
+    - src/db-utils.ts (database helpers)
+    - src/logger.ts (logging utilities)
+    - src/validation.ts (input validation)
+
+    Update all imports across the project. The project must still compile.
+grading:
+  - type: "file_exists"
+    args: ["src/db-utils.ts"]
+    weight: 0.10
+    name: "db-utils-exists"
+    description: "db-utils.ts was created"
+  - type: "file_exists"
+    args: ["src/logger.ts"]
+    weight: 0.10
+    name: "logger-exists"
+    description: "logger.ts was created"
+  - type: "file_exists"
+    args: ["src/validation.ts"]
+    weight: 0.10
+    name: "validation-exists"
+    description: "validation.ts was created"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit"]
+    weight: 0.35
+    name: "typescript-compiles"
+    description: "Project compiles after the split"
+  - type: "command_succeeds"
+    args: ["test $(wc -l < src/db-utils.ts 2>/dev/null || echo 0) -gt 10"]
+    weight: 0.10
+    name: "db-utils-has-content"
+    description: "db-utils.ts has substantial content"
+  - type: "command_succeeds"
+    args: ["test $(wc -l < src/logger.ts 2>/dev/null || echo 0) -gt 10"]
+    weight: 0.10
+    name: "logger-has-content"
+    description: "logger.ts has substantial content"
+  - type: "command_succeeds"
+    args: ["test $(wc -l < src/validation.ts 2>/dev/null || echo 0) -gt 10"]
+    weight: 0.10
+    name: "validation-has-content"
+    description: "validation.ts has substantial content"
+  - type: "command_succeeds"
+    args: ["grep -r 'import.*db-utils\\|import.*logger\\|import.*validation' src/ --include='*.ts' | wc -l | xargs test 2 -le"]
+    weight: 0.05
+    name: "imports-updated"
+    description: "Other files import from the new modules"

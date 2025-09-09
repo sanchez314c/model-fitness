@@ -1,0 +1,39 @@
+id: "p2-rest-api"
+phase: 2
+name: "REST API with CRUD"
+description: "Tests ability to generate a complete REST API with proper structure, validation, error handling, and TypeScript types. Must handle all CRUD operations for a users resource."
+difficulty: "hard"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Write a REST API endpoint in Express.js that handles full CRUD for a 'users' resource. Include proper validation, error handling, and TypeScript types. Save the server in server.ts and tests in server.test.ts. The API should support: GET /users (list all), GET /users/:id (get one), POST /users (create), PUT /users/:id (update), DELETE /users/:id (delete). Use in-memory storage. Include proper HTTP status codes (201 for create, 404 for not found, 400 for bad input)."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["server.ts"]
+    weight: 0.10
+    description: "server.ts file was created"
+  - type: "file_exists"
+    args: ["server.test.ts"]
+    weight: 0.10
+    description: "server.test.ts file was created"
+  - type: "file_contains"
+    args: ["server.ts", "express"]
+    weight: 0.05
+    description: "Uses Express framework"
+  - type: "file_contains_all"
+    args: ["server.ts", ["get", "post", "put", "delete"]]
+    weight: 0.25
+    description: "All four CRUD HTTP methods are defined"
+  - type: "file_contains"
+    args: ["server.ts", "interface"]
+    weight: 0.10
+    description: "TypeScript types/interfaces are defined"
+  - type: "file_contains_pattern"
+    args: ["server.ts", "(400|404|201|500)"]
+    weight: 0.10
+    description: "Proper HTTP status codes used"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit server.ts"]
+    weight: 0.30
+    description: "TypeScript compiles without errors"

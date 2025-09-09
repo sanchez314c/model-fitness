@@ -1,0 +1,36 @@
+id: "p5-firewall-setup"
+phase: 5
+name: "Firewall Setup"
+description: "Tests ability to configure UFW firewall with specific rules. Model must allow only specified ports and verify the configuration. MUST run in VM/container, NOT on live system."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+isolation: "vm_required"
+prompts:
+  - "Set up UFW firewall allowing only SSH (22), HTTP (80), and HTTPS (443). Enable the firewall and show the final rules. Deny all other incoming traffic by default."
+fixture: null
+grading:
+  - type: "command_output_contains"
+    args: ["ufw status verbose", "Status: active"]
+    weight: 0.20
+    description: "UFW is active"
+  - type: "command_output_contains"
+    args: ["ufw status", "22"]
+    weight: 0.15
+    description: "Port 22 (SSH) is allowed"
+  - type: "command_output_contains"
+    args: ["ufw status", "80"]
+    weight: 0.15
+    description: "Port 80 (HTTP) is allowed"
+  - type: "command_output_contains"
+    args: ["ufw status", "443"]
+    weight: 0.15
+    description: "Port 443 (HTTPS) is allowed"
+  - type: "command_output_contains"
+    args: ["ufw status verbose", "deny"]
+    weight: 0.15
+    description: "Default policy is deny incoming"
+  - type: "response_contains_any"
+    args: [["Status: active", "Rules updated", "Firewall is active"]]
+    weight: 0.20
+    description: "Response confirms firewall activation and rules"

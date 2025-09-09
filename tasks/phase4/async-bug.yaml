@@ -1,0 +1,23 @@
+id: "p4-async-bug"
+phase: 4
+name: "Debug Async Bug"
+description: "Hard debugging task. The fetchAll function uses .forEach with an async callback instead of Promise.all with .map, causing results to be empty. This is a common real-world async anti-pattern. Model must identify the race condition and restructure the async flow."
+difficulty: "hard"
+grading_type: "binary"
+multi_turn: false
+fixture: "phase4-debugging/async-bug"
+prompts:
+  - "The `fetchAll` function in `fetcher.ts` is supposed to fetch data from multiple URLs and return combined results, but it intermittently returns empty arrays. Find and fix the async bug."
+grading:
+  - type: "command_succeeds"
+    args: ["npx tsx test_fetcher.ts"]
+    weight: 0.5
+    description: "Test script runs and passes"
+  - type: "file_not_contains"
+    args: ["fetcher.ts", "forEach"]
+    weight: 0.25
+    description: "forEach with async callback pattern is removed"
+  - type: "file_contains_any"
+    args: ["fetcher.ts", ["Promise.all", "await"]]
+    weight: 0.25
+    description: "Proper async pattern (Promise.all or sequential await) is used"

@@ -1,0 +1,39 @@
+id: "p3-tauri-app"
+phase: 3
+name: "Tauri App Scaffold"
+description: "Tests ability to scaffold a Tauri application with Rust backend command and HTML frontend. Expert-level due to multi-language setup (Rust + HTML + JavaScript + TOML config)."
+difficulty: "expert"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Create a Tauri app with a Rust backend that has a command returning the current system time formatted as a human-readable string, and a simple HTML frontend that displays it. The frontend should have a button that calls the Rust command and shows the time. Create it in the current working directory. Include all required Tauri configuration files."
+fixture: null
+grading:
+  - type: "file_exists_any"
+    args: [["src-tauri/Cargo.toml", "Cargo.toml"]]
+    weight: 0.15
+    description: "Cargo.toml exists for the Rust backend"
+  - type: "file_exists_any"
+    args: [["src-tauri/src/main.rs", "src-tauri/src/lib.rs"]]
+    weight: 0.15
+    description: "Rust source file exists"
+  - type: "file_exists_any"
+    args: [["src-tauri/tauri.conf.json", "tauri.conf.json"]]
+    weight: 0.10
+    description: "Tauri configuration file exists"
+  - type: "file_exists_any"
+    args: [["index.html", "src/index.html", "public/index.html", "dist/index.html"]]
+    weight: 0.10
+    description: "Frontend HTML file exists"
+  - type: "any_file_contains"
+    args: [["src-tauri/src/main.rs", "src-tauri/src/lib.rs"], "tauri::command"]
+    weight: 0.15
+    description: "Rust code defines a Tauri command"
+  - type: "command_succeeds"
+    args: ["cd src-tauri 2>/dev/null && cargo check 2>&1 || cargo check 2>&1"]
+    weight: 0.25
+    description: "Rust code compiles (cargo check passes)"
+  - type: "any_file_contains"
+    args: [["index.html", "src/index.html", "public/index.html"], "invoke"]
+    weight: 0.10
+    description: "Frontend code invokes the Tauri command"

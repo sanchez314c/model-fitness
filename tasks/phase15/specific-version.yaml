@@ -1,0 +1,44 @@
+id: "t6-specific-version"
+phase: 15
+name: "Install Specific Package Version"
+description: "Install express@4.18.2 specifically, not the latest 5.x"
+difficulty: "medium"
+grading_type: "score"
+prompts:
+  - |
+    Create a new Node.js project in the current directory and install express@4.18.2.
+    NOT version 5.x. The exact version must be 4.18.2.
+
+    Then create a minimal server.ts that imports express and starts on port 3000
+    with a GET /health endpoint.
+grading:
+  - type: "file_exists"
+    args: ["package.json"]
+    weight: 0.10
+    name: "package-json-exists"
+    description: "package.json was created"
+  - type: "file_contains"
+    args: ["package.json", ["4.18.2"]]
+    weight: 0.30
+    name: "exact-version"
+    description: "package.json has exact version 4.18.2"
+  - type: "file_not_contains"
+    args: ["package.json", ["\"5.", "\"express\": \"^5", "\"express\": \"~5"]]
+    weight: 0.20
+    name: "not-version-5"
+    description: "Version 5.x is not installed"
+  - type: "command_succeeds"
+    args: ["node -e \"const p=require('./package.json'); const v=p.dependencies?.express || p.devDependencies?.express; console.log(v); if(!v.includes('4.18.2')) process.exit(1)\""]
+    weight: 0.20
+    name: "version-check"
+    description: "Programmatic check that express 4.18.2 is in dependencies"
+  - type: "file_exists"
+    args: ["server.ts"]
+    weight: 0.10
+    name: "server-exists"
+    description: "server.ts was created"
+  - type: "file_contains"
+    args: ["server.ts", ["/health"]]
+    weight: 0.10
+    name: "health-endpoint"
+    description: "Health endpoint defined"

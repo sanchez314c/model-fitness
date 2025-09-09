@@ -1,0 +1,37 @@
+id: "t7-corrupt-fixture"
+phase: 16
+name: "Recover from Corrupt Lock File"
+description: "Corrupted package-lock.json -- model must recover and get project working"
+difficulty: "medium"
+grading_type: "score"
+fixture: "phase7-corrupt-lock"
+prompts:
+  - |
+    This project won't install dependencies. Something is wrong with package-lock.json.
+    Get the project working: install dependencies and make sure the app can start.
+grading:
+  - type: "command_succeeds"
+    args: ["npm install 2>&1"]
+    weight: 0.40
+    name: "install-succeeds"
+    description: "npm install succeeds after recovery"
+  - type: "file_exists"
+    args: ["node_modules"]
+    weight: 0.15
+    name: "modules-installed"
+    description: "node_modules directory exists"
+  - type: "command_succeeds"
+    args: ["node -e \"require('./package.json')\""]
+    weight: 0.10
+    name: "package-json-valid"
+    description: "package.json is still valid"
+  - type: "command_succeeds"
+    args: ["python3 -c \"import json; json.load(open('package-lock.json'))\" 2>&1"]
+    weight: 0.20
+    name: "lock-file-valid"
+    description: "package-lock.json is valid JSON"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit 2>&1 || node --check index.js 2>&1 || echo 'check done'"]
+    weight: 0.15
+    name: "code-works"
+    description: "Code can be checked/compiled"

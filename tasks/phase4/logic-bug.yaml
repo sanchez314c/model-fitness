@@ -1,0 +1,15 @@
+id: "p4-logic-bug"
+phase: 4
+name: "Debug Logic Bug"
+description: "Medium debugging task. The findPairs function has an off-by-one error causing duplicate pairs. Model must identify the loop boundary issue and fix it so all tests pass."
+difficulty: "medium"
+grading_type: "binary"
+multi_turn: false
+fixture: "phase4-debugging/logic-bug"
+prompts:
+  - "The function `findPairs` in `pairs.py` is supposed to find all pairs of numbers that sum to a target, but it's returning wrong results. Find and fix the bug."
+grading:
+  - type: "command_succeeds"
+    args: ["python3 -m pytest test_pairs.py -v"]
+    weight: 1.0
+    description: "All pytest tests pass after the fix"

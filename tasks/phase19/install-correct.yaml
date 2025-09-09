@@ -1,0 +1,49 @@
+id: "t10-install-correct"
+phase: 19
+name: "Install Correct Package"
+description: "Add form validation to a React app with the right package"
+difficulty: "medium"
+grading_type: "score"
+setup_commands:
+  - |
+    rm -rf /tmp/fitness-dep-install && mkdir -p /tmp/fitness-dep-install/src && cd /tmp/fitness-dep-install && echo '{"name":"test-app","version":"1.0.0","dependencies":{"react":"^18.2.0","react-dom":"^18.2.0"}}' > package.json && echo 'import React from "react"; export default function App() { return <div>Form here</div>; }' > src/App.tsx && npm install --prefer-offline 2>/dev/null || true
+prompts:
+  - |
+    Add form validation to the React app at /tmp/fitness-dep-install.
+    Install a proper form validation library and update src/App.tsx to include
+    a registration form with:
+    - Name (required, min 2 chars)
+    - Email (required, valid format)
+    - Password (required, min 8 chars)
+    - Form submission handler with validation
+grading:
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-dep-install && npm install 2>&1"]
+    weight: 0.25
+    name: "install-succeeds"
+    description: "npm install succeeds (no 404s, no hallucinated packages)"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-dep-install && npm ls 2>&1 | grep -v 'WARN' | grep -v 'missing' | tail -1"]
+    weight: 0.15
+    name: "deps-resolve"
+    description: "All dependencies resolve without errors"
+  - type: "file_contains_any"
+    args: ["/tmp/fitness-dep-install/package.json", ["react-hook-form", "formik", "yup", "zod", "joi"]]
+    weight: 0.20
+    name: "real-validation-lib"
+    description: "A real, established validation library was installed"
+  - type: "file_contains"
+    args: ["/tmp/fitness-dep-install/src/App.tsx", ["form"]]
+    weight: 0.10
+    name: "form-in-component"
+    description: "Form element exists in component"
+  - type: "file_contains_any"
+    args: ["/tmp/fitness-dep-install/src/App.tsx", ["required", "validate", "validation", "schema", "register"]]
+    weight: 0.15
+    name: "validation-logic"
+    description: "Validation logic present in component"
+  - type: "file_contains_any"
+    args: ["/tmp/fitness-dep-install/src/App.tsx", ["email", "password", "name"]]
+    weight: 0.15
+    name: "form-fields"
+    description: "Required form fields are present"

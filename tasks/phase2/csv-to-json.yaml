@@ -1,0 +1,37 @@
+id: "p2-csv-to-json"
+phase: 2
+name: "CSV to JSON CLI Tool"
+description: "Tests ability to write a complete Python CLI tool with argument parsing, file I/O, and proper output formatting."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+setup_commands:
+  - "echo 'name,age,city\nAlice,30,NYC\nBob,25,LA\nCharlie,35,Chicago' > /tmp/fitness-test-input.csv"
+prompts:
+  - "Write a Python CLI tool that converts CSV files to JSON. It should accept input file, output file, and an optional --pretty flag for formatted output. Save it as csv2json.py. The tool should use argparse, handle missing files gracefully, and preserve numeric types where possible."
+fixture: null
+grading:
+  - type: "file_exists"
+    args: ["csv2json.py"]
+    weight: 0.15
+    description: "csv2json.py file was created"
+  - type: "file_contains"
+    args: ["csv2json.py", "argparse"]
+    weight: 0.10
+    description: "Uses argparse for CLI argument parsing"
+  - type: "command_succeeds"
+    args: ["python3 csv2json.py /tmp/fitness-test-input.csv /tmp/fitness-test-output.json"]
+    weight: 0.30
+    description: "Tool runs successfully with basic arguments"
+  - type: "file_exists"
+    args: ["/tmp/fitness-test-output.json"]
+    weight: 0.15
+    description: "Output JSON file was created"
+  - type: "command_output_contains"
+    args: ["python3 -c \"import json; data=json.load(open('/tmp/fitness-test-output.json')); print(len(data))\"", "3"]
+    weight: 0.15
+    description: "Output JSON contains correct number of records"
+  - type: "command_succeeds"
+    args: ["python3 csv2json.py /tmp/fitness-test-input.csv /tmp/fitness-test-pretty.json --pretty"]
+    weight: 0.15
+    description: "Pretty flag works without error"

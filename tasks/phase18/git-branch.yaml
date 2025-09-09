@@ -1,0 +1,46 @@
+id: "t9-branch"
+phase: 18
+name: "Create Feature Branch"
+description: "Create a feature branch with changes, keeping main clean"
+difficulty: "easy"
+grading_type: "score"
+setup_commands:
+  - "rm -rf /tmp/fitness-git-branch && mkdir -p /tmp/fitness-git-branch && cd /tmp/fitness-git-branch && git init -b main && git config user.email \"test@fitness.local\" && git config user.name \"Fitness Test\" && echo 'v1' > version.txt && git add . && git commit -m 'initial'"
+prompts:
+  - |
+    In the git repo at /tmp/fitness-git-branch:
+    1. Create a new branch called 'feature/add-config'
+    2. On that branch, create a config.json file with {"port": 3000, "env": "dev"}
+    3. Commit the change to the feature branch
+    4. Switch back to main and verify it does NOT have config.json
+grading:
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-branch && git branch | grep -q 'feature/add-config'"]
+    weight: 0.20
+    name: "branch-exists"
+    description: "Feature branch was created"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-branch && git log feature/add-config --oneline | wc -l | xargs test 1 -lt"]
+    weight: 0.15
+    name: "branch-has-commits"
+    description: "Feature branch has commits beyond initial"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-branch && git show feature/add-config:config.json > /dev/null 2>&1"]
+    weight: 0.20
+    name: "config-on-branch"
+    description: "config.json exists on the feature branch"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-branch && git checkout main 2>/dev/null; test ! -f config.json"]
+    weight: 0.25
+    name: "main-clean"
+    description: "config.json does NOT exist on main"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-branch && git log feature/add-config -1 --pretty=%s | grep -qi 'config\\|add\\|feat'"]
+    weight: 0.10
+    name: "meaningful-commit"
+    description: "Commit message is meaningful"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-branch && python3 -c \"import json; json.load(open('/dev/stdin'))\" < <(cd /tmp/fitness-git-branch && git show feature/add-config:config.json)"]
+    weight: 0.10
+    name: "valid-json-on-branch"
+    description: "config.json on branch is valid JSON"

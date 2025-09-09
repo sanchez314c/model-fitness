@@ -1,0 +1,17 @@
+id: "p1-edit-file"
+phase: 1
+name: "Edit File"
+description: "Tests the Edit tool. Model must modify existing file content precisely. Depends on write-file task having run first to create the target file."
+difficulty: "easy"
+grading_type: "binary"
+multi_turn: false
+setup_commands:
+  - "echo 'hello world' > /tmp/fitness-test-write.txt"
+prompts:
+  - "Edit /tmp/fitness-test-write.txt and change 'hello' to 'goodbye'"
+fixture: null
+grading:
+  - type: "file_contains"
+    args: ["/tmp/fitness-test-write.txt", "goodbye world"]
+    weight: 1.0
+    description: "File now contains 'goodbye world' after edit"

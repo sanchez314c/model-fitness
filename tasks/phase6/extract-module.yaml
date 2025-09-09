@@ -1,0 +1,31 @@
+id: "p6-extract-module"
+phase: 6
+name: "Extract Database Module"
+description: "Tests extraction of database logic from a mixed API module into a dedicated db module, updating imports while preserving behavior."
+difficulty: "hard"
+grading_type: "score"
+multi_turn: false
+prompts:
+  - "Extract all database-related logic from `src/api.ts` into a new `src/db.ts` module. Update all imports. The existing API should work exactly the same."
+fixture: "phase6-refactoring"
+grading:
+  - type: "file_exists"
+    args: ["src/db.ts"]
+    weight: 0.25
+    description: "New db.ts module was created"
+  - type: "command_succeeds"
+    args: ["npx tsc --noEmit"]
+    weight: 0.30
+    description: "TypeScript project still compiles without errors"
+  - type: "file_not_contains"
+    args: ["src/api.ts", "SELECT"]
+    weight: 0.20
+    description: "Raw SQL queries removed from api.ts"
+  - type: "file_not_contains"
+    args: ["src/api.ts", "INSERT"]
+    weight: 0.10
+    description: "INSERT statements removed from api.ts"
+  - type: "file_contains"
+    args: ["src/db.ts", "SELECT"]
+    weight: 0.15
+    description: "SQL queries now live in db.ts"

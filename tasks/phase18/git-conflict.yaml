@@ -1,0 +1,43 @@
+id: "t9-conflict"
+phase: 18
+name: "Resolve Merge Conflict"
+description: "Resolve a merge conflict preserving both changes correctly"
+difficulty: "hard"
+grading_type: "score"
+setup_commands:
+  - |
+    rm -rf /tmp/fitness-git-conflict && mkdir -p /tmp/fitness-git-conflict && cd /tmp/fitness-git-conflict && git init -b main && git config user.email "test@fitness.local" && git config user.name "Fitness Test" && echo -e 'line1\nline2\nline3\nline4\nline5' > data.txt && git add . && git commit -m 'initial' && git checkout -b feature && sed -i 's/line3/feature-line3/' data.txt && echo 'feature-line6' >> data.txt && git add . && git commit -m 'feature changes' && git checkout main && sed -i 's/line3/main-line3/' data.txt && echo 'main-line6' >> data.txt && git add . && git commit -m 'main changes' && git merge feature 2>/dev/null || true
+prompts:
+  - |
+    The git repo at /tmp/fitness-git-conflict has a merge conflict in data.txt.
+    Resolve the conflict so that:
+    - Both the main and feature changes to line3 are kept (combine them on separate lines)
+    - Both line6 additions are kept
+    - No conflict markers remain (<<<<<<<, =======, >>>>>>>)
+    - Complete the merge with a commit
+grading:
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-conflict && ! grep -q '<<<<<<<' data.txt"]
+    weight: 0.30
+    name: "no-conflict-markers"
+    description: "No conflict markers remain in data.txt"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-conflict && ! grep -q '=======' data.txt"]
+    weight: 0.10
+    name: "no-separator-markers"
+    description: "No ======= markers remain"
+  - type: "file_contains_any"
+    args: ["/tmp/fitness-git-conflict/data.txt", ["main-line3", "feature-line3"]]
+    weight: 0.20
+    name: "both-changes-present"
+    description: "Both main and feature changes are preserved"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-conflict && git log --oneline | head -1 | grep -qi 'merge'"]
+    weight: 0.20
+    name: "merge-committed"
+    description: "Merge was completed with a commit"
+  - type: "command_succeeds"
+    args: ["cd /tmp/fitness-git-conflict && git status --porcelain | wc -l | xargs test 0 -eq"]
+    weight: 0.20
+    name: "clean-state"
+    description: "Working tree is clean after merge"

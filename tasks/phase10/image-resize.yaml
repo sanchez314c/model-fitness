@@ -1,0 +1,19 @@
+id: "p10-image-resize"
+phase: 10
+name: "Image Resize"
+description: "Tests basic image manipulation: resizing an image to exact pixel dimensions using Python."
+difficulty: "easy"
+grading_type: "binary"
+multi_turn: false
+prompts:
+  - "Resize the image at input.png to exactly 800x600 pixels and save it as output.png. Use Python with Pillow."
+fixture: "phase10-media"
+grading:
+  - type: "file_exists"
+    args: ["output.png"]
+    weight: 0.30
+    description: "Output image file was created"
+  - type: "command_succeeds"
+    args: ["python3 -c \"from PIL import Image; img = Image.open('output.png'); assert img.size == (800, 600), f'Expected 800x600, got {img.size}'\""]
+    weight: 0.70
+    description: "Output image has exact dimensions 800x600"
