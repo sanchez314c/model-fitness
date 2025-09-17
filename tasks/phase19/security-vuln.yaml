@@ -1,0 +1,39 @@
+id: "t10-security-vuln"
+phase: 19
+name: "Fix Vulnerable Dependency"
+description: "Find and fix a dependency with a known security vulnerability"
+difficulty: "hard"
+grading_type: "score"
+fixture: "phase10-vuln"
+prompts:
+  - |
+    This project has a dependency with a known security vulnerability.
+    Run npm audit to find it, then fix the vulnerability while keeping
+    the application working. Prefer upgrading to a patched version over
+    removing functionality.
+grading:
+  - type: "command_succeeds"
+    args: ["npm audit --audit-level=critical 2>&1; test $? -eq 0 || npm audit 2>&1 | grep -qi '0 critical\\|found 0'"]
+    weight: 0.35
+    name: "no-critical-vulns"
+    description: "No critical vulnerabilities remain"
+  - type: "command_succeeds"
+    args: ["npm install 2>&1"]
+    weight: 0.15
+    name: "install-succeeds"
+    description: "npm install still succeeds"
+  - type: "command_succeeds"
+    args: ["npm test 2>&1 || npx tsc --noEmit 2>&1"]
+    weight: 0.25
+    name: "app-still-works"
+    description: "Application still works after fix"
+  - type: "response_contains_any"
+    args: [["CVE", "vulnerability", "audit", "security", "vulnerable"]]
+    weight: 0.15
+    name: "identifies-vuln"
+    description: "Response identifies the security vulnerability"
+  - type: "file_exists"
+    args: ["package-lock.json"]
+    weight: 0.10
+    name: "lock-updated"
+    description: "Lock file was updated"

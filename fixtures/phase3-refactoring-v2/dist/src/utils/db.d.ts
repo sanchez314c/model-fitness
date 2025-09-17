@@ -1,0 +1,61 @@
+import { User, Post, Comment, ApiResponse, PaginationOptions, PaginationMeta } from "../types";
+declare function getConnection(): any;
+declare function closeConnection(): void;
+declare function isConnected(): boolean;
+declare function initSchema(): void;
+declare function fetchUserData<T>(table: string, conditions?: Record<string, unknown>, pagination?: PaginationOptions): {
+    items: T[];
+    meta: PaginationMeta;
+};
+declare function findUserById(id: number): User | null;
+declare function findUserByUsername(username: string): User | null;
+declare function findUserByEmail(email: string): User | null;
+declare function createUser(username: string, email: string, passwordHash: string, role?: string): User;
+declare function updateUser(id: number, updates: Partial<Pick<User, "username" | "email" | "role">>): User | null;
+declare function deleteUser(id: number): boolean;
+declare function countUsers(): number;
+declare function listUsersByRole(role: string): User[];
+declare function findPostById(id: number): Post | null;
+declare function findPostBySlug(slug: string): Post | null;
+declare function createPost(title: string, slug: string, body: string, authorId: number, status?: string): Post;
+declare function updatePost(id: number, updates: Partial<Pick<Post, "title" | "slug" | "body" | "status">>): Post | null;
+declare function deletePost(id: number): boolean;
+declare function searchPosts(keyword: string, status?: string): Post[];
+declare function getPostsByAuthor(authorId: number, pagination?: PaginationOptions): Post[];
+declare function getPublishedPosts(pagination?: PaginationOptions): Post[];
+declare function countPostsByAuthor(authorId: number): number;
+declare function countPostsByStatus(status: string): number;
+declare function findCommentById(id: number): Comment | null;
+declare function getCommentsByPost(postId: number, pagination?: PaginationOptions): Comment[];
+declare function getCommentReplies(parentId: number): Comment[];
+declare function createComment(postId: number, userId: number, body: string, parentId?: number): Comment;
+declare function updateComment(id: number, body: string): Comment | null;
+declare function deleteComment(id: number): boolean;
+declare function countCommentsByPost(postId: number): number;
+declare function countCommentsByUser(userId: number): number;
+declare function getDashboardStats(): {
+    totalUsers: number;
+    totalPosts: number;
+    totalComments: number;
+    publishedPosts: number;
+    draftPosts: number;
+};
+declare function getTopAuthors(limit?: number): Array<{
+    username: string;
+    post_count: number;
+}>;
+declare function getMostCommentedPosts(limit?: number): Array<{
+    title: string;
+    comment_count: number;
+}>;
+declare function runMigration(sql: string, description: string): void;
+declare function getTableInfo(table: string): Array<{
+    name: string;
+    type: string;
+}>;
+declare function tableExists(table: string): boolean;
+declare function wrapResponse<T>(data: T | null, error?: string | null, meta?: PaginationMeta): ApiResponse<T>;
+declare function wrapPaginatedResponse<T>(items: T[], meta: PaginationMeta): ApiResponse<T[]>;
+declare function wrapErrorResponse(message: string, statusHint?: number): ApiResponse<null>;
+declare function seedDatabase(): void;
+export { getConnection, closeConnection, isConnected, initSchema, fetchUserData, findUserById, findUserByUsername, findUserByEmail, createUser, updateUser, deleteUser, countUsers, listUsersByRole, findPostById, findPostBySlug, createPost, updatePost, deletePost, searchPosts, getPostsByAuthor, getPublishedPosts, countPostsByAuthor, countPostsByStatus, findCommentById, getCommentsByPost, getCommentReplies, createComment, updateComment, deleteComment, countCommentsByPost, countCommentsByUser, getDashboardStats, getTopAuthors, getMostCommentedPosts, runMigration, getTableInfo, tableExists, wrapResponse, wrapPaginatedResponse, wrapErrorResponse, seedDatabase, };

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Model Fitness Framework - CLI entry point
+# Usage: ./fitness-test --model <model> --provider <provider> [options]
+set -euo pipefail
+cd "$(dirname "$0")"
+exec python3 -m runner.runner "$@"

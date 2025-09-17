@@ -1,0 +1,1 @@
+{"version":3,"file":"api.js","sourceRoot":"","sources":["../src/api.ts"],"names":[],"mappings":"AAEA,SAAS,YAAY,CAAI,IAAc,EAAE,QAAuB,IAAI;IAClE,OAAO;QACL,OAAO,EAAE,KAAK,KAAK,IAAI;QACvB,IAAI;QACJ,KAAK;KACN,CAAC;AACJ,CAAC;AAED,OAAO,EAAE,YAAY,EAAE,CAAC"}

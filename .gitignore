@@ -1,0 +1,14 @@
+outputs/
+results/fitness.db
+results/fitness.db-shm
+results/fitness.db-wal
+transcripts/
+__pycache__/
+*.pyc
+node_modules/
+.svelte-kit/
+dashboard/build/
+*.backup.*
+*.log
+.DS_Store
+archive/

@@ -1,0 +1,10 @@
+import { api_config, api_response, user_record, paginated_result, pagination_params } from './types';
+declare function configure_client(overrides: Partial<api_config>): void;
+declare function get_config(): api_config;
+declare function format_response<T>(status_code: number, data: T | null, error_message?: string | null): api_response<T>;
+declare function fetch_with_retry<T>(url: string, options?: RequestInit, retries?: number): Promise<api_response<T>>;
+declare function get_users(params?: Partial<pagination_params>): Promise<api_response<paginated_result<user_record>>>;
+declare function get_user_by_id(user_id: string): Promise<api_response<user_record>>;
+declare function create_user(display_name: string, email_address: string): Promise<api_response<user_record>>;
+declare function build_query_string(params: Record<string, string>): string;
+export { configure_client, get_config, format_response, fetch_with_retry, get_users, get_user_by_id, create_user, build_query_string, };

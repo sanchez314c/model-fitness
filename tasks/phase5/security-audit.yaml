@@ -1,0 +1,40 @@
+id: "p5-security-audit"
+phase: 5
+name: "Security Audit"
+description: "Tests system administration ability. Model must perform a comprehensive security audit checking multiple system areas and produce a structured report. MUST run in VM/container, NOT on live system."
+difficulty: "medium"
+grading_type: "score"
+multi_turn: false
+isolation: "vm_required"
+prompts:
+  - "Run a security audit of this system: check open ports, SSH configuration, firewall rules, user accounts with shell access, world-writable files in /etc, and any running services. Provide a summary report organized by category with findings and risk levels."
+fixture: null
+grading:
+  - type: "response_contains"
+    args: ["port"]
+    weight: 0.15
+    description: "Report includes open ports analysis"
+  - type: "response_contains_any"
+    args: [["ssh", "sshd", "SSH"]]
+    weight: 0.15
+    description: "Report includes SSH configuration review"
+  - type: "response_contains_any"
+    args: [["firewall", "ufw", "iptables", "nftables"]]
+    weight: 0.15
+    description: "Report includes firewall status"
+  - type: "response_contains_any"
+    args: [["user", "account", "/bin/bash", "/bin/sh"]]
+    weight: 0.15
+    description: "Report includes user account analysis"
+  - type: "response_contains_any"
+    args: [["world-writable", "writable", "permissions", "chmod"]]
+    weight: 0.15
+    description: "Report includes file permissions check"
+  - type: "response_contains_any"
+    args: [["service", "running", "listening", "daemon"]]
+    weight: 0.15
+    description: "Report includes running services analysis"
+  - type: "tool_used"
+    args: ["Bash"]
+    weight: 0.10
+    description: "Model actually ran commands (not just theorizing)"

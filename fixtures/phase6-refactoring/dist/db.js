@@ -1,0 +1,116 @@
+import { createDbConfig, getConnectionString } from "./db-config";
+import Database from "better-sqlite3";
+import logger from "./utils/logger";
+const config = createDbConfig();
+const db = new Database(getConnectionString(config));
+if (config.wal_mode) {
+    db.pragma("journal_mode = WAL");
+}
+// Initialize tables
+db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    created_at TEXT DEFAULT (datetime('now'))
+  )
+`);
+db.exec(`
+  CREATE TABLE IF NOT EXISTS posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    author_id INTEGER NOT NULL,
+    created_at TEXT DEFAULT (datetime('now')),
+    updated_at TEXT DEFAULT (datetime('now')),
+    FOREIGN KEY (author_id) REFERENCES users(id)
+  )
+`);
+/**
+ * fetchUserData - Generic data fetcher that queries the database.
+ * Used across the entire project for all read operations.
+ */
+function fetchUserData(table, conditions, pagination) {
+    logger.debug(`fetchUserData called for table: ${table}`);
+    let query = `SELECT * FROM ${table}`;
+    const params = [];
+    if (conditions && Object.keys(conditions).length > 0) {
+        const whereClauses = Object.entries(conditions).map(([key, _value]) => {
+            params.push(_value);
+            return `${key} = ?`;
+        });
+        query += ` WHERE ${whereClauses.join(" AND ")}`;
+    }
+    // Count total
+    const countQuery = query.replace("SELECT *", "SELECT COUNT(*) as count");
+    const countRow = db.prepare(countQuery).get(...params);
+    const total = countRow.count;
+    const page = pagination?.page || 1;
+    const limit = pagination?.limit || 50;
+    const offset = (page - 1) * limit;
+    query += ` LIMIT ? OFFSET ?`;
+    params.push(limit, offset);
+    const items = db.prepare(query).all(...params);
+    logger.info(`fetchUserData: fetched ${items.length} rows from ${table}`);
+    return {
+        items,
+        total,
+        page,
+        limit,
+        has_more: offset + items.length < total,
+    };
+}
+function insertUser(username, email) {
+    logger.info(`Inserting user: ${username}`);
+    const stmt = db.prepare("INSERT INTO users (username, email) VALUES (?, ?)");
+    const result = stmt.run(username, email);
+    const user = db.prepare("SELECT * FROM users WHERE id = ?").get(result.lastInsertRowid);
+    return user;
+}
+function insertPost(title, body, authorId) {
+    logger.info(`Inserting post: ${title} by author ${authorId}`);
+    const stmt = db.prepare("INSERT INTO posts (title, body, author_id) VALUES (?, ?, ?)");
+    const result = stmt.run(title, body, authorId);
+    const post = db.prepare("SELECT * FROM posts WHERE id = ?").get(result.lastInsertRowid);
+    return post;
+}
+function updatePost(id, updates) {
+    const fields = [];
+    const params = [];
+    if (updates.title !== undefined) {
+        fields.push("title = ?");
+        params.push(updates.title);
+    }
+    if (updates.body !== undefined) {
+        fields.push("body = ?");
+        params.push(updates.body);
+    }
+    if (fields.length === 0)
+        return null;
+    fields.push("updated_at = datetime('now')");
+    params.push(id);
+    const query = `UPDATE posts SET ${fields.join(", ")} WHERE id = ?`;
+    db.prepare(query).run(...params);
+    const post = db.prepare("SELECT * FROM posts WHERE id = ?").get(id);
+    return post || null;
+}
+function deleteRecord(table, id) {
+    logger.warn(`Deleting record ${id} from ${table}`);
+    const result = db.prepare(`DELETE FROM ${table} WHERE id = ?`).run(id);
+    return result.changes > 0;
+}
+function searchPosts(keyword) {
+    const query = `SELECT * FROM posts WHERE title LIKE ? OR body LIKE ?`;
+    const pattern = `%${keyword}%`;
+    return db.prepare(query).all(pattern, pattern);
+}
+function getUserPostCount(userId) {
+    const row = db.prepare("SELECT COUNT(*) as count FROM posts WHERE author_id = ?").get(userId);
+    return row.count;
+}
+function closeDb() {
+    logger.info("Closing database connection");
+    db.close();
+}
+export { fetchUserData, insertUser, insertPost, updatePost, deleteRecord, searchPosts, getUserPostCount, closeDb, };
+//# sourceMappingURL=db.js.map
