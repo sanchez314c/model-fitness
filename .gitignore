@@ -12,3 +12,8 @@ dashboard/build/
 *.log
 .DS_Store
 archive/
+.env
+.env.*
+!.env.example
+.venv/
+venv/

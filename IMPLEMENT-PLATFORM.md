@@ -238,7 +238,7 @@ The harness name gets recorded in submission metadata so results can be compared
 Spin up a QEMU Ubuntu CLI VM on the Hackintosh:
 - Headless Ubuntu 24.04 Server
 - 8 vCPUs, 32GB RAM (from the 128GB available)
-- Bridged networking (gets own IP on 192.168.68.x)
+- Bridged networking (gets own IP on 192.168.1.x)
 - Dedicated to Model Fitness: runs tests, hosts dashboard, serves public site
 - SSH access for management
 
